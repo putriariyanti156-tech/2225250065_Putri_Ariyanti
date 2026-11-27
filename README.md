@@ -1,4 +1,4 @@
-# BULAT — Belajar Operasi Bilangan Bulat
+# Bilabul — Belajar Operasi Bilangan Bulat
 
 Aplikasi pembelajaran **Operasi Bilangan Bulat** untuk siswa SMP, berbasis **Teori Beban Kognitif (CLT)**, yang juga **menumbuhkembangkan literasi matematika**. Bisa dibuka di **browser** dan **dipasang di HP/komputer tanpa Play Store atau App Store** (Progressive Web App), serta tetap berjalan **tanpa internet**.
 

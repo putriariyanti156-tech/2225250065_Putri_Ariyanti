@@ -3,14 +3,44 @@
 
 /* Token warna (dokumen 05). Kontras teks ≥ 4,5:1. */
 :root {
-  --bg: #fafaf7;
+  --bg: #f6f4ff;
   --surface: #ffffff;
   --text: #1f2328;
   --muted: #57606a;
-  --border: #d0d7de;
-  --primary: #1d4ed8;
+  --border: #d6d3e6;
+  --primary: #6d28d9;
   --primary-ink: #ffffff;
-  --primary-soft: #e8efff;
+  --primary-soft: #efe9ff;
+  /* Warna identitas modul M0–M7 (kontras teks putih ≥ 4,5:1). Bukan penanda tanda bilangan. */
+  --m0: #6d28d9;
+  --m0-soft: #ede9fe;
+  --m1: #0f766e;
+  --m1-soft: #ccfbf1;
+  --m2: #be185d;
+  --m2-soft: #fce7f3;
+  --m3: #0369a1;
+  --m3-soft: #e0f2fe;
+  --m4: #15803d;
+  --m4-soft: #dcfce7;
+  --m5: #4338ca;
+  --m5-soft: #e0e7ff;
+  --m6: #a21caf;
+  --m6-soft: #fae8ff;
+  --m7: #0e7490;
+  --m7-soft: #cffafe;
+  --warna-ink: #ffffff;
+  /* Karakter Bima (siswa SMP): sama di tema terang & gelap. */
+  --kulit: #f2c393;
+  --rambut: #2b2118;
+  --seragam: #ffffff;
+  --dasi: #1e3a8a;
+  --garis-karakter: #2d2540;
+  --pipi: #f49ab8;
+  /* Gambar laut (garis bilangan vertikal tema Laut). */
+  --laut-langit: #e0f2fe;
+  --laut-atas: #7dd3fc;
+  --laut-dalam: #0c4a6e;
+  --laut-ombak: #0369a1;
   --positive: #2563eb;
   --negative: #c2410c;
   --highlight: #fef3c7;
@@ -37,10 +67,31 @@
     --surface: #1a1f28;
     --text: #e9ecf1;
     --muted: #a7b0bd;
-    --border: #3a4352;
-    --primary: #8fb0ff;
-    --primary-ink: #0b1226;
-    --primary-soft: #1f2b47;
+    --border: #3d3a52;
+    --primary: #c4b5fd;
+    --primary-ink: #1e1037;
+    --primary-soft: #2a2145;
+    --m0: #c4b5fd;
+    --m0-soft: #2e2350;
+    --m1: #5eead4;
+    --m1-soft: #11302d;
+    --m2: #f9a8d4;
+    --m2-soft: #3a1a2b;
+    --m3: #7dd3fc;
+    --m3-soft: #0f2a3a;
+    --m4: #86efac;
+    --m4-soft: #14301f;
+    --m5: #a5b4fc;
+    --m5-soft: #1f2347;
+    --m6: #f0abfc;
+    --m6-soft: #361a3a;
+    --m7: #67e8f9;
+    --m7-soft: #0f2d33;
+    --warna-ink: #11141a;
+    --laut-langit: #0f2a3a;
+    --laut-atas: #155e75;
+    --laut-dalam: #082f49;
+    --laut-ombak: #67e8f9;
     --positive: #8fb0ff;
     --negative: #ffa36b;
     --highlight: #4a3a12;
@@ -59,10 +110,31 @@
   --surface: #1a1f28;
   --text: #e9ecf1;
   --muted: #a7b0bd;
-  --border: #3a4352;
-  --primary: #8fb0ff;
-  --primary-ink: #0b1226;
-  --primary-soft: #1f2b47;
+  --border: #3d3a52;
+  --primary: #c4b5fd;
+  --primary-ink: #1e1037;
+  --primary-soft: #2a2145;
+  --m0: #c4b5fd;
+  --m0-soft: #2e2350;
+  --m1: #5eead4;
+  --m1-soft: #11302d;
+  --m2: #f9a8d4;
+  --m2-soft: #3a1a2b;
+  --m3: #7dd3fc;
+  --m3-soft: #0f2a3a;
+  --m4: #86efac;
+  --m4-soft: #14301f;
+  --m5: #a5b4fc;
+  --m5-soft: #1f2347;
+  --m6: #f0abfc;
+  --m6-soft: #361a3a;
+  --m7: #67e8f9;
+  --m7-soft: #0f2d33;
+  --warna-ink: #11141a;
+  --laut-langit: #0f2a3a;
+  --laut-atas: #155e75;
+  --laut-dalam: #082f49;
+  --laut-ombak: #67e8f9;
   --positive: #8fb0ff;
   --negative: #ffa36b;
   --highlight: #4a3a12;
@@ -596,4 +668,515 @@ label {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* =====================================================================
+   Gerak bermakna (CLT): setiap animasi menjelaskan sesuatu — arah lompatan
+   di garis bilangan, hasil benar/salah, bintang yang didapat, atau kartu baru.
+   Semua dimatikan oleh prefers-reduced-motion (aturan di atas).
+   ===================================================================== */
+@keyframes muncul {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes letup {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes geleng {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+@keyframes gambar-garis {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes bintang-letup {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-30deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.25) rotate(8deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* Kartu baru masuk berurutan dan halus. */
+.tumpuk > * {
+  animation: muncul 0.28s ease-out both;
+}
+.tumpuk > *:nth-child(2) {
+  animation-delay: 0.04s;
+}
+.tumpuk > *:nth-child(3) {
+  animation-delay: 0.08s;
+}
+.tumpuk > *:nth-child(4) {
+  animation-delay: 0.12s;
+}
+.tumpuk > *:nth-child(n + 5) {
+  animation-delay: 0.16s;
+}
+
+/* Tombol & kartu terasa bisa ditekan. */
+.tombol,
+.pilihan,
+.papan button,
+.kartu-modul,
+.ubin-tema {
+  transition:
+    transform 0.12s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.tombol:not(:disabled):active,
+.pilihan:not(:disabled):active,
+.papan button:active,
+.ubin-tema:active {
+  transform: scale(0.97);
+}
+.kartu-modul:hover,
+.ubin-tema:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px -10px var(--scrim);
+}
+
+/* Umpan balik: benar meletup, salah menggeleng pelan. */
+.umpan {
+  animation: letup 0.3s ease-out both;
+}
+.umpan.salah {
+  animation: geleng 0.32s ease-in-out;
+}
+
+/* Bar kemajuan bergerak saat bertambah. */
+.batang > div,
+.kemajuan span {
+  transition:
+    width 0.5s ease,
+    background-color 0.3s ease;
+}
+
+/* Garis bilangan: busur digambar dari titik awal ke tujuan. */
+.garis .busur {
+  stroke-dasharray: 1;
+  animation: gambar-garis 0.55s ease-out both;
+}
+.garis .label-lompat {
+  animation: muncul 0.25s ease-out 0.4s both;
+}
+.garis .titik-kini {
+  transition: cx 0.55s ease-out;
+}
+
+/* Bintang yang didapat muncul satu per satu. */
+.bintang-besar {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  font-size: 2.2em;
+  line-height: 1;
+  color: var(--star);
+}
+.bintang-besar span {
+  display: inline-block;
+  animation: bintang-letup 0.45s ease-out both;
+}
+.bintang-besar span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.bintang-besar span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.bintang-besar .kosong {
+  color: var(--border);
+}
+
+/* ---------- elemen beranda ---------- */
+.sambutan {
+  background: var(--primary-soft);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.sambutan .angka-besar {
+  font-size: 1.8em;
+  font-weight: 700;
+  color: var(--primary);
+  line-height: 1.1;
+}
+.nomor-modul.selesai {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.nomor-modul.sedang {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+/* ---------- Petualangan Cerita ---------- */
+.kisi-tema {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.ubin-tema {
+  min-height: 96px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-weight: 700;
+}
+.ubin-tema .ikon-tema {
+  font-size: 2em;
+  line-height: 1;
+}
+.segmen {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.segmen button {
+  flex: 1;
+  min-height: 44px;
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 700;
+  cursor: pointer;
+  padding: 6px 10px;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+.segmen button[aria-pressed='true'] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-ink);
+}
+.kartu-cerita {
+  border: 2px solid var(--primary);
+}
+.label-sumber {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.8em;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+/* =====================================================================
+   Bilabul berwarna: tiap modul & tema punya warnanya sendiri (lewat
+   --warna / --warna-soft yang diisi dari token --mN). Biru/oranye tetap
+   khusus untuk tanda bilangan positif/negatif.
+   ===================================================================== */
+.merek {
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: 0.02em;
+  font-size: 0.85em;
+}
+.sambutan {
+  background: linear-gradient(135deg, var(--m0), var(--m5) 55%, var(--m3));
+  border: 0;
+  color: var(--warna-ink);
+}
+.sambutan .muted,
+.sambutan .angka-besar {
+  color: var(--warna-ink) !important;
+}
+.sambutan .batang {
+  background: color-mix(in srgb, var(--warna-ink) 30%, transparent);
+}
+.sambutan .batang > div {
+  background: var(--warna-ink);
+}
+.kartu-modul .nomor-modul {
+  background: var(--warna-soft, var(--primary-soft));
+  color: var(--warna, var(--primary));
+}
+.kartu-modul .nomor-modul.sedang {
+  background: var(--warna, var(--primary));
+  color: var(--warna-ink);
+}
+.kartu-modul .nomor-modul.selesai {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.kartu-modul:hover {
+  border-color: var(--warna, var(--primary));
+}
+.kartu-cerita-ajak {
+  background: linear-gradient(120deg, var(--m2-soft), var(--m6-soft));
+  border-color: var(--m2);
+}
+.kartu-cerita-ajak .nomor-modul {
+  background: var(--m2);
+  color: var(--warna-ink);
+}
+.pemandu .wajah {
+  background: linear-gradient(135deg, var(--m0), var(--m2));
+  color: var(--warna-ink);
+}
+.kaki-isi a.active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.ubin-tema {
+  background: var(--warna-soft, var(--surface));
+  border-color: var(--warna-soft, var(--border));
+  color: var(--text);
+}
+.ubin-tema:hover {
+  border-color: var(--warna, var(--primary));
+}
+.kartu-cerita {
+  border-color: var(--warna, var(--primary));
+  background: linear-gradient(180deg, var(--warna-soft, var(--primary-soft)), var(--surface) 70%);
+}
+.label-sumber {
+  background: var(--warna, var(--primary));
+  color: var(--warna-ink);
+}
+.lencana.selesai {
+  background: var(--success-soft);
+}
+.lencana.sedang {
+  background: var(--primary-soft);
+}
+
+/* ---------- Bima: reaksi sekali saat ekspresi berubah ---------- */
+@keyframes bima-lompat {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-12px) scale(1.05);
+  }
+  55% {
+    transform: none;
+  }
+  75% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes bima-miring {
+  0%,
+  100% {
+    transform: none;
+  }
+  40%,
+  70% {
+    transform: rotate(-12deg);
+  }
+}
+@keyframes bima-angguk {
+  0%,
+  100% {
+    transform: none;
+  }
+  25%,
+  65% {
+    transform: translateY(4px) rotate(4deg);
+  }
+  45% {
+    transform: none;
+  }
+}
+.bima {
+  flex: none;
+  display: block;
+  overflow: visible;
+  transform-origin: 50% 90%;
+}
+.bima-senang {
+  animation: bima-lompat 0.8s ease-out;
+}
+.bima-mikir {
+  animation: bima-miring 0.9s ease-in-out;
+}
+.bima-semangat {
+  animation: bima-angguk 0.8s ease-in-out;
+}
+.pemandu {
+  align-items: center;
+}
+.reaksi {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.reaksi > :last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Lengan Bima terangkat dari bahu saat bereaksi (sekali). */
+@keyframes lengan-kiri {
+  from {
+    transform: rotate(-70deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes lengan-kanan {
+  from {
+    transform: rotate(70deg);
+  }
+  to {
+    transform: none;
+  }
+}
+.bima .lengan {
+  transform-box: view-box;
+}
+.bima .lengan.kiri {
+  transform-origin: 16px 51px;
+  animation: lengan-kiri 0.45s ease-out;
+}
+.bima .lengan.kanan {
+  transform-origin: 48px 51px;
+  animation: lengan-kanan 0.45s ease-out;
+}
+
+/* ---------- kalimat penyemangat saat jawaban salah ---------- */
+.kalimat-semangat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* ---------- gambar konteks soal cerita (garis bilangan vertikal) ---------- */
+.gambar-konteks svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+@keyframes meluncur {
+  from {
+    transform: translateY(var(--dari));
+  }
+  to {
+    transform: none;
+  }
+}
+.penanda-konteks.bergerak {
+  animation: meluncur 0.8s ease-in-out both;
+}
+
+/* =====================================================================
+   Tampilan "Laut" (opsional, dipilih siswa di Pengaturan): warna biru-toska,
+   ombak statis di kepala & kaki halaman, gelembung di kartu progres.
+   Hiasan ini tidak bergerak. Biru/oranye tanda bilangan tidak berubah.
+   ===================================================================== */
+:root[data-tampilan='laut'] {
+  --bg: #eefbfd;
+  --border: #c9e7ee;
+  --primary: #0f766e;
+  --primary-ink: #ffffff;
+  --primary-soft: #ccfbf1;
+  --hias-ombak: #a5e9f3;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-tampilan='laut']:not([data-theme='light']) {
+    --bg: #0b1a20;
+    --surface: #10252d;
+    --border: #24434f;
+    --primary: #5eead4;
+    --primary-ink: #042f2e;
+    --primary-soft: #123b38;
+    --hias-ombak: #155e75;
+  }
+}
+:root[data-theme='dark'][data-tampilan='laut'] {
+  --bg: #0b1a20;
+  --surface: #10252d;
+  --border: #24434f;
+  --primary: #5eead4;
+  --primary-ink: #042f2e;
+  --primary-soft: #123b38;
+  --hias-ombak: #155e75;
+}
+:root[data-tampilan='laut'] body {
+  background: linear-gradient(180deg, var(--bg) 60%, var(--primary-soft)) fixed;
+}
+:root[data-tampilan='laut'] .kepala {
+  border-bottom-color: transparent;
+}
+:root[data-tampilan='laut'] .kepala::after,
+:root[data-tampilan='laut'] .kaki::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background: var(--hias-ombak);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10'%3E%3Cpath d='M0 5 Q10 0 20 5 T40 5 V10 H0 Z'/%3E%3C/svg%3E") repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10'%3E%3Cpath d='M0 5 Q10 0 20 5 T40 5 V10 H0 Z'/%3E%3C/svg%3E") repeat-x;
+}
+:root[data-tampilan='laut'] .kepala::after {
+  bottom: -10px;
+  transform: scaleY(-1);
+}
+:root[data-tampilan='laut'] .kaki {
+  border-top-color: transparent;
+}
+:root[data-tampilan='laut'] .kaki::before {
+  top: -10px;
+}
+:root[data-tampilan='laut'] .sambutan {
+  background:
+    radial-gradient(circle at 52% 24%, rgba(255, 255, 255, 0.35) 0 7px, transparent 8px),
+    radial-gradient(circle at 60% 44%, rgba(255, 255, 255, 0.28) 0 4px, transparent 5px),
+    radial-gradient(circle at 46% 52%, rgba(255, 255, 255, 0.25) 0 5px, transparent 6px),
+    linear-gradient(160deg, var(--m7), var(--m3) 55%, var(--m5));
 }

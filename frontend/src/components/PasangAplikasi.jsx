@@ -54,7 +54,7 @@ export default function PasangAplikasi({ ringkas = false }) {
     <div className="kartu" style={{ borderColor: 'var(--primary)' }}>
       <div className="baris ujung">
         <div style={{ flex: 1, minWidth: 180 }}>
-          <strong>Pasang BULAT di perangkatmu</strong>
+          <strong>Pasang Bilabul di perangkatmu</strong>
           {!ringkas && <div className="kecil muted">Tanpa Play Store. Bisa dibuka walau tidak ada internet.</div>}
         </div>
         <button className="tombol utama" onClick={pasang}>

@@ -151,3 +151,26 @@ class DKejadian(_Data):
     jenis: str = Field(max_length=40)
     konteks: dict[str, Any] = {}
     waktu: str = Field(max_length=40)
+
+
+# ---------------- AI (cerita soal) ----------------
+
+
+class AiStatusOut(BaseModel):
+    aktif: bool
+
+
+class CeritaReq(BaseModel):
+    """Soal dibuat & dihitung mesin matematika frontend; AI hanya menarasikan."""
+
+    tema: Literal["suhu", "laut", "lift", "game", "kuis", "warung", "pendaki"]
+    operasi: Literal["+", "−", "×", ":"]
+    a: int = Field(ge=-100, le=100)
+    b: int = Field(ge=-100, le=100)
+    jawaban: int = Field(ge=-1000, le=1000)
+
+
+class CeritaOut(BaseModel):
+    cerita: str
+    pertanyaan: str
+    tafsir: str

@@ -4,7 +4,7 @@ Panduan untuk Claude Code saat bekerja di repositori ini.
 
 ## Tentang Proyek
 
-**BULAT** (nama kerja) adalah aplikasi pembelajaran **Operasi Bilangan Bulat** untuk siswa SMP, berbasis **Cognitive Load Theory (CLT)**, dan bertujuan **menumbuhkembangkan literasi matematika** (kerangka PISA 2022 & AKM Numerasi). Berjalan di web (PWA) dan Android (Capacitor), dengan backend Python untuk sinkronisasi data dan dasbor guru. Ini adalah produk penelitian pengembangan (skripsi S1 Pendidikan Matematika), jadi **kebenaran matematika dan kesesuaian dengan desain instruksional lebih penting daripada fitur tambahan**.
+**Bilabul** (sebelumnya "BULAT") adalah aplikasi pembelajaran **Operasi Bilangan Bulat** untuk siswa SMP, berbasis **Cognitive Load Theory (CLT)**, dan bertujuan **menumbuhkembangkan literasi matematika** (kerangka PISA 2022 & AKM Numerasi). Berjalan di web (PWA) dan Android (Capacitor), dengan backend Python untuk sinkronisasi data dan dasbor guru. Ini adalah produk penelitian pengembangan (skripsi S1 Pendidikan Matematika), jadi **kebenaran matematika dan kesesuaian dengan desain instruksional lebih penting daripada fitur tambahan**.
 
 Baca sebelum mengerjakan fitur:
 - [PRD.md](PRD.md): fitur, prioritas (P0/P1/P2), kriteria penerimaan
@@ -56,6 +56,7 @@ jupyter lab
 
 - **Semua logika belajar berjalan di frontend (JavaScript)**: mesin matematika, umpan balik, adaptif, penilaian soal objektif. Aplikasi harus tetap berfungsi penuh **tanpa internet dan tanpa backend**.
 - **Backend Python hanya untuk**: login guru, kelas & kode kelas, menerima sinkronisasi data, dasbor ringkasan, penilaian rubrik uraian, ekspor CSV/XLSX.
+- **AI DeepSeek (opsional)**: backend meneruskan permintaan "Petualangan Cerita" (`/api/ai/cerita`, `app/ai.py`) ke DeepSeek dengan `DEEPSEEK_API_KEY` dari `.env`. AI hanya menarasikan soal; bilangan & jawaban dari mesin matematika frontend (`src/lib/cerita.js`), yang juga memeriksa balasan AI dan memakai cerita bawaan bila offline/gagal. Hanya untuk siswa yang sudah bergabung ke kelas; tidak ada identitas siswa yang dikirim ke DeepSeek. Kunci API tidak boleh ada di frontend.
 - **Jangan menduplikasi mesin matematika di Python.** Sumber kebenaran perhitungan ada di `frontend/src/lib/math/`.
 - **Analisis statistik penelitian** ditulis di `analisis/` (Python), bukan di backend maupun frontend.
 
@@ -72,6 +73,7 @@ jupyter lab
 - **Satu ide per kartu**, teks kartu ±40 kata maksimum, tanpa scroll di layar 360×640.
 - **Tidak ada auto-play/auto-advance.** Semua langkah maju lewat tombol siswa.
 - **Tidak ada elemen dekoratif** (animasi, ilustrasi, suara) yang tidak menjelaskan materi.
+  - Pengecualian yang disetujui pemilik proyek (Nov 2026), semuanya hanya sebagai **umpan balik** setelah siswa bertindak: bunyi benar/salah (`lib/suara.js`, bisa dimatikan di Pengaturan, **tidak** dipakai di tes), reaksi teman belajar Bima/Sari (`components/TemanBelajar.jsx`, dipilih siswa di `lib/tokoh.js`; sekali gerak, tidak berulang), animasi bermakna di `styles.css`, dan kalimat penyemangat saat jawaban salah (`lib/semangat.js`, prop `semangat` pada `Umpan`; jangan untuk pesan galat/tes). Hiasan murni hanya ada di tampilan opsional "Laut" (`data-tampilan="laut"`, dipilih siswa di Pengaturan; bawaan tetap "Biasa", hiasannya statis). Semua gerak mengikuti `prefers-reduced-motion`.
 - Penjelasan diletakkan **dekat** dengan ekspresi/visual yang dijelaskan (hindari *split attention*).
 - Kunci jawaban tidak ditampilkan sebelum siswa mencoba minimal sekali; petunjuk berjenjang dulu.
 - Gamifikasi minimal: progres & bintang saja, tanpa papan peringkat.

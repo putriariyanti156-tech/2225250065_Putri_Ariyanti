@@ -2,6 +2,7 @@ import { useEffect, useState, createContext, useContext, useCallback } from 'rea
 import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ambilProfil, ambilPengaturan } from './lib/db.js';
 import { mulaiSinkronOtomatis } from './lib/sinkron.js';
+import { muatTokoh } from './lib/tokoh.js';
 import Onboarding from './pages/Onboarding.jsx';
 import Beranda from './pages/Beranda.jsx';
 import Modul from './pages/Modul.jsx';
@@ -9,6 +10,7 @@ import Tes from './pages/Tes.jsx';
 import Progres from './pages/Progres.jsx';
 import Pengaturan from './pages/Pengaturan.jsx';
 import Lab from './pages/Lab.jsx';
+import Cerita from './pages/Cerita.jsx';
 import GuruMasuk from './pages/guru/GuruMasuk.jsx';
 import GuruKelas from './pages/guru/GuruKelas.jsx';
 
@@ -31,6 +33,8 @@ export default function App() {
     const [p, atur] = await Promise.all([ambilProfil(), ambilPengaturan()]);
     setProfil(p);
     document.documentElement.dataset.huruf = atur.ukuranHuruf;
+    document.documentElement.dataset.tampilan = atur.tampilan;
+    muatTokoh(atur.tokoh);
     return p;
   }, []);
 
@@ -53,6 +57,7 @@ export default function App() {
             <Route path="/progres" element={<Progres />} />
             <Route path="/pengaturan" element={<Pengaturan />} />
             <Route path="/lab" element={<Lab />} />
+            <Route path="/cerita" element={<Cerita />} />
             <Route path="/guru" element={<GuruMasuk />} />
             <Route path="/guru/kelas/:id" element={<GuruKelas />} />
             <Route path="*" element={<Navigate to="/" replace />} />

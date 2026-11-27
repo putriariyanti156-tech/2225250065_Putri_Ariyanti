@@ -1,6 +1,6 @@
 # 09 — Pengembangan Literasi Matematika
 
-Dokumen ini menjelaskan bagaimana aplikasi BULAT tidak hanya melatih keterampilan berhitung bilangan bulat, tetapi juga **menumbuhkembangkan literasi matematika** siswa, dengan tetap menjaga beban kognitif terkelola.
+Dokumen ini menjelaskan bagaimana aplikasi Bilabul tidak hanya melatih keterampilan berhitung bilangan bulat, tetapi juga **menumbuhkembangkan literasi matematika** siswa, dengan tetap menjaga beban kognitif terkelola.
 
 ## 1. Pengertian & Kerangka Acuan
 

@@ -54,6 +54,10 @@ class Pengaturan:
         ]
         self.kode_daftar_guru: str = os.environ.get("KODE_DAFTAR_GURU", "")
         self.token_jam: int = int(os.environ.get("TOKEN_JAM") or "8")
+        # AI DeepSeek (opsional). Kosong → fitur cerita AI nonaktif, aplikasi memakai cerita bawaan.
+        self.deepseek_api_key: str = os.environ.get("DEEPSEEK_API_KEY", "")
+        self.deepseek_url: str = (os.environ.get("DEEPSEEK_URL") or "https://api.deepseek.com").rstrip("/")
+        self.deepseek_model: str = os.environ.get("DEEPSEEK_MODEL") or "deepseek-chat"
         self.frontend_dist: Path = Path(
             os.environ.get("FRONTEND_DIST") or FOLDER_BACKEND.parent / "frontend" / "dist"
         )

@@ -8,7 +8,7 @@ const SUMBU_Y = 92;
 
 /**
  * Garis bilangan interaktif. Gerakan dijalankan satu per satu oleh siswa
- * (tidak ada animasi otomatis). Positif = biru ke kanan, negatif = oranye ke kiri.
+ * (tidak ada animasi otomatis; busur digambar hanya saat siswa menekan tombol). Positif = biru ke kanan, negatif = oranye ke kiri.
  * @param {{mulai?:number, langkah?:number[], titik?:number[], min?:number, max?:number}} props
  */
 export default function GarisBilangan({ mulai = 0, langkah = [], titik = [], min, max }) {
@@ -96,12 +96,14 @@ export default function GarisBilangan({ mulai = 0, langkah = [], titik = [], min
             <g key={i}>
               <path
                 d={`M${a},${naik} Q${(a + b) / 2},${naik - tinggi} ${b},${naik}`}
+                className="busur"
+                pathLength="1"
                 fill="none"
                 stroke={warna}
                 strokeWidth="3"
                 markerEnd={`url(#${l > 0 ? 'panah-pos' : 'panah-neg'})`}
               />
-              <text x={(a + b) / 2} y={naik - tinggi / 2 - 6} textAnchor="middle" fontSize="13" fontWeight="700" fill={warna}>
+              <text className="label-lompat" x={(a + b) / 2} y={naik - tinggi / 2 - 6} textAnchor="middle" fontSize="13" fontWeight="700" fill={warna}>
                 {l > 0 ? `+${l}` : fmt(l)}
               </text>
             </g>
@@ -111,7 +113,7 @@ export default function GarisBilangan({ mulai = 0, langkah = [], titik = [], min
         {langkah.length > 0 && (
           <>
             <circle cx={x(mulai)} cy={SUMBU_Y} r="5" fill="var(--surface)" stroke="var(--text)" strokeWidth="2" />
-            <circle cx={x(sekarang)} cy={SUMBU_Y} r="8" fill="var(--text)" />
+            <circle className="titik-kini" cx={x(sekarang)} cy={SUMBU_Y} r="8" fill="var(--text)" />
           </>
         )}
       </svg>

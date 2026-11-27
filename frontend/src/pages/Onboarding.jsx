@@ -5,6 +5,8 @@ import { useProfil } from '../App.jsx';
 import { Pemandu } from '../components/ui.jsx';
 import PasangAplikasi from '../components/PasangAplikasi.jsx';
 import { DEMO } from '../lib/mode.js';
+import PilihTeman from '../components/PilihTeman.jsx';
+import { useTokoh } from '../lib/tokoh.js';
 
 export default function Onboarding() {
   const nav = useNavigate();
@@ -13,6 +15,7 @@ export default function Onboarding() {
   const [kode, setKode] = useState('');
   const [kelas, setKelas] = useState('');
   const [galat, setGalat] = useState('');
+  const { nama } = useTokoh();
 
   const simpan = async (e) => {
     e.preventDefault();
@@ -27,12 +30,11 @@ export default function Onboarding() {
     <main className="halaman" style={{ paddingTop: 32 }}>
       {layar === 0 && (
         <div className="tumpuk">
-          <div className="nomor-modul" style={{ width: 64, height: 64, fontSize: '1.8em' }} aria-hidden="true">
-            ±
-          </div>
-          <h1>Selamat datang di BULAT</h1>
+          <img src="./favicon.svg" alt="Logo Bilabul" width="72" height="72" style={{ display: 'block', borderRadius: 16 }} />
+          <h1>Selamat datang di Bilabul</h1>
           <p>Belajar <strong>operasi bilangan bulat</strong> sedikit demi sedikit, dengan garis bilangan, contoh bertahap, dan soal dari kehidupan sehari-hari.</p>
-          <Pemandu>Hai, aku Bima! Aku akan menemanimu belajar. Kamu bisa belajar sesuai kecepatanmu sendiri.</Pemandu>
+          <Pemandu>Hai, aku {nama}! Aku akan menemanimu belajar. Kamu bisa belajar sesuai kecepatanmu sendiri.</Pemandu>
+          <PilihTeman />
           <button className="tombol utama penuh" onClick={() => setLayar(1)}>
             Mulai →
           </button>
@@ -49,7 +51,7 @@ export default function Onboarding() {
 
       {layar === 1 && (
         <div className="tumpuk">
-          <h1>Cara belajar di BULAT</h1>
+          <h1>Cara belajar di Bilabul</h1>
           <div className="kartu">
             <strong>1. Satu ide setiap kartu</strong>
             <p className="kecil" style={{ margin: 0 }}>Tekan “Lanjut” kalau sudah paham. Tidak ada yang berjalan sendiri.</p>

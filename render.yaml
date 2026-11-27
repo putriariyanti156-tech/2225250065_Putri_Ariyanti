@@ -14,3 +14,5 @@ services:
         sync: false
       - key: KODE_DAFTAR_GURU
         sync: false
+      - key: DEEPSEEK_API_KEY
+        sync: false

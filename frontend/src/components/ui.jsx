@@ -1,5 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { kalimatSemangat } from '../lib/semangat.js';
 import { useNavigate } from 'react-router-dom';
+import TemanBelajar from './TemanBelajar.jsx';
+import { useTokoh } from '../lib/tokoh.js';
 
 export function Kepala({ judul, kembali = '/', kanan = null }) {
   const nav = useNavigate();
@@ -24,31 +27,46 @@ export function Kaki({ children }) {
   );
 }
 
-/** Umpan balik: selalu ikon + teks, bukan warna saja. */
-export function Umpan({ jenis = 'info', judul, children }) {
+/**
+ * Umpan balik: selalu ikon + teks, bukan warna saja.
+ * semangat: bila jawaban salah, tambahkan satu kalimat penyemangat
+ *   (true = dengan wajah teman belajar kecil, 'teks' = kalimat saja).
+ *   Hanya untuk jawaban siswa di latihan/cerita, bukan pesan galat atau tes.
+ * @param {{jenis?:'info'|'benar'|'salah', judul?:any, children?:any, semangat?:boolean|'teks'}} props
+ */
+export function Umpan({ jenis = 'info', judul, children, semangat = false }) {
   const ikon = jenis === 'benar' ? '✓' : jenis === 'salah' ? '✗' : 'ℹ';
+  const isi = typeof children === 'string' ? children : '';
+  // Kalimat baru setiap kali umpan balik salah berganti isi.
+  const kalimat = useMemo(() => (semangat && jenis === 'salah' ? kalimatSemangat() : ''), [semangat, jenis, judul, isi]);
   return (
     <div className={`umpan ${jenis}`} role="status" aria-live="polite">
       <span className="ikon" aria-hidden="true">
         {ikon}
       </span>
-      <div>
+      <div style={{ minWidth: 0 }}>
         {judul && <strong>{judul}</strong>}
         {children && <div>{children}</div>}
+        {kalimat && (
+          <div className="kalimat-semangat">
+            {semangat === true && <TemanBelajar suasana="semangat" ukuran={30} />}
+            <span>{kalimat}</span>
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
-export function Pemandu({ children }) {
+/** @param {{children:any, suasana?:import('./TemanBelajar.jsx').Suasana}} props */
+export function Pemandu({ children, suasana = 'senyum' }) {
+  const { nama } = useTokoh();
   if (!children) return null;
   return (
     <div className="pemandu">
-      <span className="wajah" aria-hidden="true">
-        B
-      </span>
+      <TemanBelajar suasana={suasana} ukuran={44} className="wajah-bima" />
       <div>
-        <span className="sr-only">Kata Bima, teman belajarmu: </span>
+        <span className="sr-only">Kata {nama}, teman belajarmu: </span>
         {children}
       </div>
     </div>

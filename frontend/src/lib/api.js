@@ -15,7 +15,7 @@ export class GalatApi extends Error {
 
 /**
  * @param {string} jalur - mis. "/api/sinkron"
- * @param {{metode?:string, data?:any, token?:string, tokenPerangkat?:string, mentah?:boolean}} opsi
+ * @param {{metode?:string, data?:any, token?:string, tokenPerangkat?:string, mentah?:boolean, signal?:AbortSignal}} opsi
  */
 export async function panggil(jalur, opsi = {}) {
   const header = { Accept: 'application/json' };
@@ -29,6 +29,7 @@ export async function panggil(jalur, opsi = {}) {
       method: opsi.metode || (opsi.data !== undefined ? 'POST' : 'GET'),
       headers: header,
       body: opsi.data !== undefined ? JSON.stringify(opsi.data) : undefined,
+      signal: opsi.signal,
     });
   } catch {
     throw new GalatApi('Tidak dapat terhubung ke server. Periksa koneksi internet.', 0);

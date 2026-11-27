@@ -95,9 +95,11 @@ class PembatasLaju:
         self.catatan: dict[str, deque[float]] = defaultdict(deque)
 
     def __call__(self, request: Request) -> None:
-        ip = request.client.host if request.client else "?"
+        self.cek(request.client.host if request.client else "?")
+
+    def cek(self, kunci: str) -> None:
         sekarang = time.monotonic()
-        antrean = self.catatan[ip]
+        antrean = self.catatan[kunci]
         while antrean and sekarang - antrean[0] > self.detik:
             antrean.popleft()
         if len(antrean) >= self.batas:
@@ -107,3 +109,4 @@ class PembatasLaju:
 
 batas_masuk = PembatasLaju(batas=10, detik=60)
 batas_gabung = PembatasLaju(batas=20, detik=60)
+batas_ai = PembatasLaju(batas=10, detik=60)

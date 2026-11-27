@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ambilPengaturan, simpanPengaturan, simpanProfil, hapusSemuaData } from '../lib/db.js';
+import { bunyikan } from '../lib/suara.js';
+import PilihTeman from '../components/PilihTeman.jsx';
 import { jumlahMenunggu, sinkronkan } from '../lib/sinkron.js';
 import { panggil } from '../lib/api.js';
 import { unduhCsv } from '../lib/ekspor.js';
@@ -35,6 +37,7 @@ export default function Pengaturan() {
     const baru = await simpanPengaturan(perubahan);
     setAtur(baru);
     document.documentElement.dataset.huruf = baru.ukuranHuruf;
+    document.documentElement.dataset.tampilan = baru.tampilan;
   };
 
   const gabung = async (e) => {
@@ -90,11 +93,40 @@ export default function Pengaturan() {
 
         <section className="kartu tumpuk">
           <h2>Tampilan</h2>
+          <PilihTeman />
+          <div className="baris">
+            <span>Gaya tampilan:</span>
+            {[
+              ['biasa', '🎨 Biasa'],
+              ['laut', '🌊 Laut'],
+            ].map(([v, label]) => (
+              <button key={v} className="tombol tipis" aria-pressed={atur.tampilan === v} style={atur.tampilan === v ? { borderColor: 'var(--primary)', background: 'var(--primary-soft)' } : {}} onClick={() => ubah({ tampilan: v })}>
+                {label}
+              </button>
+            ))}
+          </div>
           <div className="baris">
             <span>Ukuran huruf:</span>
             {['normal', 'besar'].map((u) => (
               <button key={u} className="tombol tipis" aria-pressed={atur.ukuranHuruf === u} style={atur.ukuranHuruf === u ? { borderColor: 'var(--primary)', background: 'var(--primary-soft)' } : {}} onClick={() => ubah({ ukuranHuruf: u })}>
                 {u === 'normal' ? 'Normal' : 'Besar'}
+              </button>
+            ))}
+          </div>
+          <div className="baris">
+            <span>Suara benar/salah:</span>
+            {[true, false].map((v) => (
+              <button
+                key={String(v)}
+                className="tombol tipis"
+                aria-pressed={atur.suara === v}
+                style={atur.suara === v ? { borderColor: 'var(--primary)', background: 'var(--primary-soft)' } : {}}
+                onClick={async () => {
+                  await ubah({ suara: v });
+                  if (v) bunyikan('benar');
+                }}
+              >
+                {v ? '🔊 Nyala' : '🔇 Mati'}
               </button>
             ))}
           </div>

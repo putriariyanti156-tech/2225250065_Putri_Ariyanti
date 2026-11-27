@@ -1,6 +1,6 @@
 # PRD — Product Requirements Document
 
-**Produk:** BULAT — Belajar Operasi Bilangan Bulat (nama kerja)
+**Produk:** Bilabul — Belajar Operasi Bilangan Bulat (nama kerja)
 **Versi dokumen:** 1.2 · 13 November 2026 (v1.1: literasi matematika · v1.2: stack JavaScript + Python, dasbor guru masuk v1)
 **Pemilik:** Putri Ariyanti (S1 Pendidikan Matematika)
 **Status:** Draf untuk ditinjau dosen pembimbing

@@ -16,11 +16,12 @@ Diturunkan dari saran siswa (DS03, EL02, EL04) dan prinsip CLT:
 
 | Token | Warna | Hex | Penggunaan |
 |-------|-------|-----|-----------|
-| `bg` | Putih tulang | `#FAFAF7` | Latar utama |
+| `bg` | Lavender sangat muda | `#F6F4FF` | Latar utama |
 | `surface` | Putih | `#FFFFFF` | Kartu |
 | `text` | Abu sangat gelap | `#1F2328` | Teks utama (kontras ~15:1 pada `bg`) |
 | `text-muted` | Abu gelap | `#57606A` | Teks sekunder (kontras ~6:1) |
-| `primary` | Biru tua | `#1D4ED8` | Tombol utama, tautan |
+| `primary` | Ungu tua | `#6D28D9` | Warna merek Bilabul: tombol utama, tautan |
+| `m0`–`m7` | Ungu, toska, merah muda, biru laut, hijau, nila, fuksia, sian | lihat `styles.css` | Warna identitas tiap modul & tema Petualangan Cerita (teks putih kontras ≥ 4,5:1). Tidak dipakai untuk tanda bilangan |
 | `positive` | Biru | `#2563EB` | Bilangan/arah **positif** di garis bilangan |
 | `negative` | Oranye tua | `#C2410C` | Bilangan/arah **negatif** di garis bilangan |
 | `highlight` | Kuning lembut | `#FEF3C7` | Sorotan bagian yang dikerjakan / penanda soal cerita |
@@ -31,6 +32,7 @@ Catatan:
 - Pasangan **biru (positif) – oranye (negatif)** dipilih agar tetap dapat dibedakan oleh siswa dengan buta warna merah-hijau. Tanda "+"/"−" tetap selalu ditulis.
 - Periksa ulang kontras dengan alat seperti WebAIM Contrast Checker setelah implementasi.
 - Mode gelap: P2 (opsional).
+- Ungu sengaja dipilih sebagai warna merek agar tidak tertukar dengan biru **positif** di garis bilangan.
 
 ## 3. Tipografi
 
@@ -54,7 +56,11 @@ Catatan:
 | `PenandaTeks` | Kalimat soal cerita yang dapat diketuk untuk disorot |
 | `FormSoalCerita` | Stepper 5 tahap |
 | `SkalaBeban` | Skala 1–9 dengan label ujung "sangat-sangat ringan" – "sangat-sangat berat" |
-| `PemanduSebaya` | Avatar statis + gelembung teks |
+| `PemanduSebaya` | Bima (laki-laki) atau Sari (perempuan), dipilih siswa di layar sambutan/Pengaturan; siswa SMP berseragam (SVG) + gelembung teks. Diam saat menyapa; bereaksi sekali (senang/berpikir/semangat) setelah siswa memeriksa jawaban di Petualangan Cerita |
+| `BunyiUmpanBalik` | Nada singkat benar (naik) / salah (turun lembut) di latihan & cerita; dibuat Web Audio (offline); bisa dimatikan di Pengaturan; tidak ada di tes |
+| `KalimatSemangat` | Satu kalimat penyemangat (≤ 8 kata) di bawah umpan balik salah pada latihan & cerita; tidak untuk pesan galat atau tes |
+| `GambarKonteks` | Garis bilangan vertikal bergambar konteks di setiap soal Petualangan Cerita. Titik 0 bermakna sesuai tema (permukaan laut, 0°C, lantai dasar, pos istirahat, skor 0, impas); atas positif, bawah negatif; hasil digambar setelah siswa menjawab |
+| Tampilan "Laut" | Opsi di Pengaturan (bawaan "Biasa"): warna toska, ombak statis di kepala/kaki halaman, gelembung di kartu progres. Hiasan, bukan materi |
 | `PanelStimulus` | Menampilkan stimulus literasi (teks per kalimat, tabel sederhana); dapat diciutkan/dibuka saat menjawab agar stimulus dan soal tidak terpisah halaman |
 | `GlosariumKonteks` | Istilah bergaris bawah titik-titik; diketuk → arti singkat di lembar bawah |
 | `KartuStrategiStimulus` | 5 pertanyaan pemandu membaca stimulus; tombol tetap seperti Aturan Tanda |

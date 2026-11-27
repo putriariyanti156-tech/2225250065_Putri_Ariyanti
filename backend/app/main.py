@@ -1,4 +1,4 @@
-"""Server BULAT (FastAPI).
+"""Server Bilabul (FastAPI).
 
 - /api/...  : API untuk aplikasi siswa dan dasbor guru
 - /docs     : dokumentasi API interaktif
@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import pengaturan
 from .database import siapkan_tabel
-from .routers import guru, siswa
+from .routers import ai, guru, siswa
 
 # Windows kadang tidak mengenali tipe berkas PWA ini.
 mimetypes.add_type("application/manifest+json", ".webmanifest")
@@ -31,8 +31,8 @@ async def siklus(_: FastAPI):
 
 
 app = FastAPI(
-    title="BULAT API",
-    description="Backend aplikasi BULAT — Belajar Operasi Bilangan Bulat.",
+    title="Bilabul API",
+    description="Backend aplikasi Bilabul — Belajar Operasi Bilangan Bulat.",
     version="0.1.0",
     lifespan=siklus,
 )
@@ -48,6 +48,7 @@ app.add_middleware(
 
 app.include_router(guru.router)
 app.include_router(siswa.router)
+app.include_router(ai.router)
 
 
 @app.get("/api/kesehatan", tags=["umum"])

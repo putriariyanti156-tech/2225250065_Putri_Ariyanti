@@ -5,6 +5,7 @@ import { Umpan } from './ui.jsx';
 import { selesaikan } from '../lib/math/stepper.js';
 import { bacaAngka, fmt } from '../lib/math/format.js';
 import { diagnosa } from '../lib/math/diagnosa.js';
+import { bunyikan } from '../lib/suara.js';
 
 /** Ekspresi dengan bagian aktif disorot. */
 export function EkspresiSorot({ teks, rentang, kelas = 'ekspresi sedang' }) {
@@ -104,6 +105,7 @@ export function ContohBerlubang({ contoh, selesai }) {
   const periksa = () => {
     const v = bacaAngka(nilai);
     if (v === null) return setUmpan({ jenis: 'info', teks: 'Tulis jawabanmu dengan angka dulu.' });
+    bunyikan(v === aktif.isian ? 'benar' : 'salah');
     if (v === aktif.isian) {
       setUmpan(null);
       setNilai('');
@@ -153,7 +155,7 @@ export function ContohBerlubang({ contoh, selesai }) {
           {butuhIsian ? (
             <div className="tumpuk" style={{ marginTop: 10 }}>
               <InputJawaban nilai={nilai} ubah={setNilai} kirim={periksa} />
-              {umpan && <Umpan jenis={umpan.jenis}>{umpan.teks}</Umpan>}
+              {umpan && <Umpan semangat jenis={umpan.jenis}>{umpan.teks}</Umpan>}
               <button className="tombol utama penuh" onClick={periksa}>
                 Periksa
               </button>

@@ -10,6 +10,14 @@ import { SoalLatihan } from '../components/Latihan.jsx';
 import { PanelStimulus, ButirLiterasi } from '../components/Literasi.jsx';
 import { TombolAturanTanda, TombolStrategi } from '../components/Bantuan.jsx';
 import SkalaBeban from '../components/SkalaBeban.jsx';
+import { bunyikan } from '../lib/suara.js';
+
+/** Setiap modul memakai warna identitasnya sendiri (token --mN) untuk tombol & kemajuan. */
+function warnaModul(id) {
+  const n = /^M(\d)$/.exec(id || '')?.[1];
+  if (n === undefined) return undefined;
+  return { '--primary': `var(--m${n})`, '--primary-soft': `var(--m${n}-soft)`, '--primary-ink': 'var(--warna-ink)' };
+}
 
 const NAMA_TAHAP = {
   kartu: 'Ringkasan',
@@ -117,6 +125,7 @@ function TahapJelaskan({ modul, lanjut }) {
   const jawab = (j) => {
     if (benar) return;
     setPilih(j);
+    bunyikan(j === q.kunci ? 'benar' : 'salah');
     simpan('percobaan', { soalId: `${modul.id}-JK-${i + 1}`, modulId: modul.id, jenis: 'jelaskan', jawaban: q.opsi[j], benar: j === q.kunci });
   };
   return (
@@ -131,7 +140,7 @@ function TahapJelaskan({ modul, lanjut }) {
         </button>
       ))}
       {pilih !== null && (
-        <Umpan jenis={benar ? 'benar' : 'salah'} judul={benar ? 'Tepat!' : 'Belum tepat, coba alasan lain.'}>
+        <Umpan semangat jenis={benar ? 'benar' : 'salah'} judul={benar ? 'Tepat!' : 'Belum tepat, coba alasan lain.'}>
           {benar && q.penjelasan}
         </Umpan>
       )}
@@ -258,7 +267,7 @@ export default function Modul() {
   };
 
   return (
-    <main className="halaman">
+    <main className="halaman" style={warnaModul(id)}>
       <Kepala
         judul={`${modul.nomor}. ${modul.judul}`}
         kanan={

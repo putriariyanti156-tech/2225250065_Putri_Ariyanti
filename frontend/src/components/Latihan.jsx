@@ -8,6 +8,7 @@ import { tulis, bacaAngka, fmt } from '../lib/math/format.js';
 import { diagnosa } from '../lib/math/diagnosa.js';
 import { simpan, catatKejadian } from '../lib/db.js';
 import { ambilContoh, MISKONSEPSI } from '../lib/konten.js';
+import { bunyikan } from '../lib/suara.js';
 
 /** Mencatat satu percobaan menjawab ke IndexedDB (dan antrean sinkron). */
 function useCatatan(soal, modulId) {
@@ -146,6 +147,7 @@ function JawabLangsung({ soal, modulId, selesai, ekspresi = soal.soal, kunci = s
     const d = ok ? null : diagnosa(ekspresi, v, soal.umpanBalikKhusus);
     setPercobaan((p) => p + 1);
     await catat({ jawaban: v, benar: ok, miskonsepsi: d?.kode || null, yakin, percobaanKe: percobaan + 1 });
+    bunyikan(ok ? 'benar' : 'salah');
     if (ok) {
       setBenar(true);
       setUmpan({ jenis: 'benar', judul: 'Benar!', teks: percobaan === 0 ? 'Langsung tepat. Mantap!' : 'Kamu berhasil memperbaikinya.' });
@@ -165,7 +167,7 @@ function JawabLangsung({ soal, modulId, selesai, ekspresi = soal.soal, kunci = s
       <InputJawaban nilai={nilai} ubah={(v) => { setNilai(v); if (!benar) setUmpan(null); }} kirim={periksa} nonaktif={benar} />
       {!benar && <YakinRagu nilai={yakin} ubah={setYakin} />}
       {umpan && (
-        <Umpan jenis={umpan.jenis} judul={umpan.judul}>
+        <Umpan semangat jenis={umpan.jenis} judul={umpan.judul}>
           {umpan.teks}
           {umpan.saran && <div className="kecil" style={{ marginTop: 6 }}>Sudah 3 kali belum tepat. Coba lihat contoh mirip dulu, ya.</div>}
         </Umpan>
@@ -212,6 +214,7 @@ export function LangkahPengerjaan({ ekspresi, saatSelesai, saatSalah }) {
       setUmpan(null);
     } else {
       saatSalah?.('urutan');
+      bunyikan('salah');
       setUmpan({ jenis: 'salah', teks: pesanPilihanSalah(ast, k) });
     }
   };
@@ -223,6 +226,7 @@ export function LangkahPengerjaan({ ekspresi, saatSelesai, saatSalah }) {
     const benar = hitung(op, left.value, right.value);
     if (v !== benar) {
       saatSalah?.('hitung');
+      bunyikan('salah');
       const d = diagnosa(dipilih.teks, v);
       setUmpan({ jenis: 'salah', teks: d?.pesan || 'Hitungannya belum tepat. Coba lagi.' });
       return;
@@ -233,7 +237,10 @@ export function LangkahPengerjaan({ ekspresi, saatSelesai, saatSalah }) {
     setDipilih(null);
     setNilai('');
     setUmpan(null);
-    if (baru.type === 'num') saatSelesai(baru.value);
+    if (baru.type === 'num') {
+      bunyikan('benar');
+      saatSelesai(baru.value);
+    }
   };
 
   return (
@@ -276,7 +283,7 @@ export function LangkahPengerjaan({ ekspresi, saatSelesai, saatSalah }) {
           )}
           {umpan && (
             <div style={{ marginTop: 10 }}>
-              <Umpan jenis={umpan.jenis}>{umpan.teks}</Umpan>
+              <Umpan semangat jenis={umpan.jenis}>{umpan.teks}</Umpan>
             </div>
           )}
           <p className="kecil muted" style={{ marginTop: 10, marginBottom: 0 }}>
@@ -369,6 +376,7 @@ export function SoalPilihan({ soal, modulId, selesai }) {
     const ok = i === soal.kunci;
     setPercobaan((p) => p + 1);
     await catat({ jawaban: soal.opsi[i], benar: ok, percobaanKe: percobaan + 1 });
+    bunyikan(ok ? 'benar' : 'salah');
     if (ok) setBenar(true);
     else setSalah((s) => [...s, i]);
   };
@@ -392,7 +400,7 @@ export function SoalPilihan({ soal, modulId, selesai }) {
         ))}
       </div>
       {dipilih !== null && (
-        <Umpan jenis={benar ? 'benar' : 'salah'} judul={benar ? 'Benar!' : 'Belum tepat'}>
+        <Umpan semangat jenis={benar ? 'benar' : 'salah'} judul={benar ? 'Benar!' : 'Belum tepat'}>
           {benar ? soal.pembahasan : 'Coba pilih jawaban lain. Kamu bisa membuka petunjuk.'}
         </Umpan>
       )}
@@ -431,6 +439,7 @@ export function SoalCerita({ soal, modulId, selesai }) {
     if (i === kunci) pindah(tahap + 1);
     else {
       kesalahan.current += 1;
+      bunyikan('salah');
       setSalahPilih((s) => [...s, i]);
       setUmpan({ jenis: 'salah', teks: pesanSalah });
     }
@@ -442,6 +451,7 @@ export function SoalCerita({ soal, modulId, selesai }) {
     const ok = v === soal.jawaban;
     const d = ok ? null : diagnosa(soal.model, v, soal.umpanBalikKhusus);
     await catat({ jawaban: v, benar: ok && kesalahan.current === 0, jawabanAkhirBenar: ok, miskonsepsi: d?.kode || null, kesalahanTahap: kesalahan.current });
+    bunyikan(ok ? 'benar' : 'salah');
     if (ok) pindah(5);
     else {
       kesalahan.current += 1;
@@ -547,7 +557,7 @@ export function SoalCerita({ soal, modulId, selesai }) {
         </>
       )}
 
-      {umpan && tahap < 5 && <Umpan jenis={umpan.jenis}>{umpan.teks}</Umpan>}
+      {umpan && tahap < 5 && <Umpan semangat jenis={umpan.jenis}>{umpan.teks}</Umpan>}
 
       {tahap < 5 && (
         <>

@@ -4,6 +4,7 @@ import { Umpan, Lembar } from './ui.jsx';
 import { bacaAngka, fmt } from '../lib/math/format.js';
 import { simpan } from '../lib/db.js';
 import { NAMA_INDIKATOR, NAMA_KONTEKS } from '../lib/konten.js';
+import { bunyikan } from '../lib/suara.js';
 
 /** Stimulus tetap terlihat saat menjawab (bisa diciutkan) agar tidak terjadi split attention. */
 export function PanelStimulus({ stimulus }) {
@@ -139,6 +140,8 @@ export function ButirLiterasi({ butir, stimulusId, mode = 'latihan', modulId = n
     await simpan('jawabanLiterasi', rekaman);
     setTerkirim(true);
     setBenar(ok);
+    // Bunyi hanya di latihan (bukan tes) dan bukan untuk uraian yang dinilai guru.
+    if (latihan && butir.bentuk !== 'uraian') bunyikan(ok ? 'benar' : 'salah');
     onJawab?.(rekaman);
   };
 
@@ -266,7 +269,7 @@ export function ButirLiterasi({ butir, stimulusId, mode = 'latihan', modulId = n
               Bandingkan dengan contoh jawaban ini: <em>{butir.contohJawaban}</em>
             </Umpan>
           ) : (
-            <Umpan jenis={benar ? 'benar' : 'salah'} judul={benar ? 'Tepat!' : 'Belum tepat'}>
+            <Umpan semangat jenis={benar ? 'benar' : 'salah'} judul={benar ? 'Tepat!' : 'Belum tepat'}>
               {butir.pembahasan}
               {butir.bentuk === 'isian' && !benar && <div>Jawaban yang benar: {fmt(butir.kunci)} {butir.satuan || ''}</div>}
             </Umpan>

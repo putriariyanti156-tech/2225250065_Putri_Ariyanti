@@ -68,6 +68,9 @@ const PENGATURAN_AWAL = {
   ukuranHuruf: 'normal',
   instrumenPenelitianAktif: true,
   alamatServer: '',
+  suara: true,
+  tokoh: 'bima',
+  tampilan: 'biasa',
 };
 
 export async function ambilPengaturan() {

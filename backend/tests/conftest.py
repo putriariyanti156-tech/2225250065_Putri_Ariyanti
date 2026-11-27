@@ -26,6 +26,7 @@ def klien():
     Base.metadata.create_all(engine)
     security.batas_masuk.catatan.clear()
     security.batas_gabung.catatan.clear()
+    security.batas_ai.catatan.clear()
     with SesiLokal() as db:
         db.add(Guru(email="guru@sekolah.id", nama="Bu Guru", hash_sandi=hash_sandi("rahasia123")))
         db.add(Guru(email="lain@sekolah.id", nama="Pak Lain", hash_sandi=hash_sandi("rahasia123")))
