@@ -118,6 +118,17 @@ cd frontend
 VITE_DEMO=1 npx vite build --outDir dist-demo --emptyOutDir   # PowerShell: $env:VITE_DEMO="1"; npx vite build --outDir dist-demo --emptyOutDir
 ```
 
+### Versi offline satu berkas (tanpa internet)
+
+Seluruh aplikasi dalam **satu berkas HTML** (±580 KB) yang dibuka dengan klik dua kali di Chrome/Edge, tanpa internet dan tanpa server. Bisa dibagikan lewat flashdisk, WhatsApp, atau Google Drive.
+
+```bash
+cd frontend
+npm run build:offline   # hasil: frontend/dist-offline/Bilabul.html
+```
+
+Sama seperti link pratinjau: fitur yang butuh server (gabung kelas, dasbor guru, cerita AI) disembunyikan, dan kemajuan belajar tersimpan di browser perangkat itu.
+
 ## Pengujian
 
 ```bash

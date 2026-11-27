@@ -2,9 +2,21 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// SATU_FILE=1: build untuk satu berkas HTML offline (lihat scripts/buat_satu_file.mjs).
+// Font & gambar disisipkan sebagai data URI, dan semua JS digabung menjadi satu bundel.
+const SATU_FILE = process.env.SATU_FILE === '1';
+
 export default defineConfig({
   // Jalur relatif: aplikasi bisa di-hosting di root domain maupun subfolder.
   base: './',
+  build: SATU_FILE
+    ? {
+        assetsInlineLimit: 100_000_000,
+        cssCodeSplit: false,
+        modulePreload: false,
+        rollupOptions: { output: { inlineDynamicImports: true } },
+      }
+    : {},
   plugins: [
     react(),
     VitePWA({

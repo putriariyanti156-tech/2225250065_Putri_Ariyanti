@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "validate:content": "vitest run tests/konten.test.js"
+    "validate:content": "vitest run tests/konten.test.js",
+    "build:offline": "node scripts/buat_satu_file.mjs"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "^5.1.0",
