@@ -3,6 +3,8 @@ import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-d
 import { ambilProfil, ambilPengaturan } from './lib/db.js';
 import { mulaiSinkronOtomatis } from './lib/sinkron.js';
 import { muatTokoh } from './lib/tokoh.js';
+import { muatSkin } from './lib/skin.js';
+import GameLaut from './pages/GameLaut.jsx';
 import Onboarding from './pages/Onboarding.jsx';
 import Beranda from './pages/Beranda.jsx';
 import Modul from './pages/Modul.jsx';
@@ -36,6 +38,7 @@ export default function App() {
     document.documentElement.dataset.huruf = atur.ukuranHuruf;
     document.documentElement.dataset.tampilan = atur.tampilan;
     muatTokoh(atur.tokoh);
+    muatSkin(atur.skin);
     return p;
   }, []);
 
@@ -59,6 +62,7 @@ export default function App() {
             <Route path="/pengaturan" element={<Pengaturan />} />
             <Route path="/lab" element={<Lab />} />
             <Route path="/cerita" element={<Cerita />} />
+            <Route path="/game" element={<GameLaut />} />
             <Route path="/guru" element={<GuruMasuk />} />
             <Route path="/guru/kelas/:id" element={<GuruKelas />} />
             <Route path="*" element={<Navigate to="/" replace />} />

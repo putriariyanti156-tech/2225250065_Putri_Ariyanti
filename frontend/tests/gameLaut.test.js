@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import { JUMLAH_RONDE, POSISI_MAKS, POSISI_MIN, bintangGame, buatRonde } from '../src/lib/gameLaut.js';
+import { hitungEkspresi } from '../src/lib/math/parser.js';
+import { SKIN } from '../src/lib/skin.js';
+
+describe('Game Laut', () => {
+  it('setiap ronde benar menurut mesin matematika, dalam batas laut, dan punya 4 pilihan unik', () => {
+    let posisi = 0;
+    for (let i = 0; i < 500; i++) {
+      const r = buatRonde(posisi);
+      expect(r.jawaban).toBe(hitungEkspresi(r.ekspresi));
+      expect(r.jawaban).not.toBe(posisi);
+      expect(r.jawaban).toBeLessThanOrEqual(POSISI_MAKS);
+      expect(r.jawaban).toBeGreaterThanOrEqual(POSISI_MIN);
+      expect(r.pilihan).toHaveLength(4);
+      expect(new Set(r.pilihan).size).toBe(4);
+      expect(r.pilihan).toContain(r.jawaban);
+      expect(r.ekspresi).not.toMatch(/-/); // minus asli U+2212
+      expect(r.makna).toMatch(/^(Naik|Turun) \d+ m/);
+      posisi = r.jawaban;
+    }
+  });
+
+  it('bilangan negatif di tengah ekspresi diberi kurung', () => {
+    const rng = (() => {
+      const deret = [0.1, 0.9, 0.1, 0.5, 0.5, 0.5, 0.5];
+      let i = 0;
+      return () => deret[i++ % deret.length];
+    })();
+    const r = buatRonde(2, rng);
+    expect(r.ekspresi).toMatch(/\(−\d\)$/);
+  });
+
+  it('bintang dan daftar skin', () => {
+    expect(JUMLAH_RONDE).toBe(10);
+    expect([bintangGame(10), bintangGame(6), bintangGame(2)]).toEqual([3, 2, 1]);
+    expect(Object.keys(SKIN)).toHaveLength(6);
+  });
+});
+
+import { GARIS_FINIS, buatSoalBalap, langkahLawan, langkahPemain, peringkat, pilihLawan } from '../src/lib/gameLaut.js';
+
+describe('Game Laut mode balapan', () => {
+  it('soal balapan benar menurut mesin matematika', () => {
+    for (let i = 0; i < 300; i++) {
+      const r = buatSoalBalap();
+      expect(r.jawaban).toBe(hitungEkspresi(r.ekspresi));
+      expect(r.pilihan).toContain(r.jawaban);
+    }
+  });
+  it('aturan langkah, lawan, dan peringkat', () => {
+    expect([langkahPemain(false, 0), langkahPemain(true, 1), langkahPemain(true, 3)]).toEqual([0, 1, 2]);
+    expect(langkahLawan(() => 0.5)).toEqual([1, 0]);
+    expect(peringkat(8, [5, 7])).toBe(1);
+    expect(peringkat(6, [8, 7])).toBe(3);
+    expect(peringkat(8, [8, 2])).toBe(1);
+    expect(pilihLawan('penyu', Object.keys(SKIN))).toEqual(['gurita', 'badut']);
+    expect(GARIS_FINIS).toBe(8);
+  });
+});

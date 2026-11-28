@@ -71,6 +71,8 @@ const PENGATURAN_AWAL = {
   suara: true,
   tokoh: 'bima',
   tampilan: 'biasa',
+  skin: '',
+  musikGame: true,
 };
 
 export async function ambilPengaturan() {

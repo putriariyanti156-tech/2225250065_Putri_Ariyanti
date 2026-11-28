@@ -107,6 +107,14 @@ export default function Beranda() {
           </span>
         </Link>
 
+        <Link to="/game" className="kartu kartu-modul kartu-cerita-ajak">
+          <span className="nomor-modul" aria-hidden="true">🐙</span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <strong style={{ display: 'block' }}>Game Laut</strong>
+            <span className="kecil muted">Menyelam dengan hewan laut pilihanmu sambil berhitung.</span>
+          </span>
+        </Link>
+
         <h2 style={{ marginTop: 20 }}>Modul belajar</h2>
         {MODUL.map((m, i) => {
           const p = progres[m.id];

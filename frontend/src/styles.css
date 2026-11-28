@@ -41,6 +41,20 @@
   --laut-atas: #7dd3fc;
   --laut-dalam: #0c4a6e;
   --laut-ombak: #0369a1;
+  /* Game Laut: skin hewan laut (sama di mode terang & gelap) */
+  --hewan-gurita: #f472b6;
+  --hewan-gurita-gelap: #db2777;
+  --hewan-penyu: #4ade80;
+  --hewan-penyu-tempurung: #a16207;
+  --hewan-badut: #fb923c;
+  --hewan-lumba: #60a5fa;
+  --hewan-lumba-perut: #dbeafe;
+  --hewan-kepiting: #ef4444;
+  --hewan-paus: #3b82f6;
+  --hewan-paus-perut: #bfdbfe;
+  --hewan-garis: #1f2937;
+  --hewan-putih: #ffffff;
+  --game-pasir: #fde68a;
   --positive: #2563eb;
   --negative: #c2410c;
   --highlight: #fef3c7;
@@ -1311,4 +1325,79 @@ label {
 /* Jawaban Tanya AI: huruf sistem agar angka 0 tidak bergaris (permintaan pemilik proyek). */
 .gelembung {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ---------- Game Laut ---------- */
+.hl-putih { fill: var(--hewan-putih); }
+.hl-hitam { fill: var(--hewan-garis); }
+.hl-garis { fill: none; stroke: var(--hewan-garis); stroke-width: 2; stroke-linecap: round; }
+.hl-pipi { fill: var(--pipi); opacity: 0.8; }
+.hl-gurita .hl-badan { fill: var(--hewan-gurita); }
+.hl-gurita .hl-tentakel { fill: none; stroke: var(--hewan-gurita-gelap); stroke-width: 6; stroke-linecap: round; }
+.hl-penyu .hl-kulit { fill: var(--hewan-penyu); }
+.hl-penyu .hl-badan { fill: var(--hewan-penyu-tempurung); }
+.hl-penyu .hl-corak { fill: var(--hewan-penyu); opacity: 0.55; }
+.hl-badut .hl-badan { fill: var(--hewan-badut); }
+.hl-badut .hl-belang { fill: none; stroke: var(--hewan-putih); stroke-width: 5; }
+.hl-lumba .hl-badan { fill: var(--hewan-lumba); }
+.hl-lumba .hl-perut { fill: none; stroke: var(--hewan-lumba-perut); stroke-width: 4; stroke-linecap: round; }
+.hl-kepiting .hl-badan { fill: var(--hewan-kepiting); }
+.hl-kepiting .hl-kaki { fill: none; stroke: var(--hewan-kepiting); stroke-width: 4; stroke-linecap: round; }
+.hl-paus .hl-badan { fill: var(--hewan-paus); }
+.hl-paus .hl-perut { fill: none; stroke: var(--hewan-paus-perut); stroke-width: 4; stroke-linecap: round; }
+.hl-paus .hl-semburan { fill: none; stroke: var(--laut-atas); stroke-width: 3; stroke-linecap: round; }
+
+.grid-skin {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.pilih-skin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px;
+  cursor: pointer;
+  font: inherit;
+  min-height: 44px;
+}
+.pilih-skin.dipilih {
+  border: 3px solid var(--primary);
+  background: var(--primary-soft);
+}
+.tombol-musik {
+  min-width: 44px;
+  font-size: 1.2em;
+}
+.lintasan-balap {
+  width: 100%;
+  display: block;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+}
+.lb-air { fill: var(--laut-dalam); }
+.lb-jalur { fill: var(--laut-atas); opacity: 0.35; }
+.lb-jalur.pemain { opacity: 0.7; stroke: var(--game-pasir); stroke-width: 3; }
+.lb-garis { stroke: var(--hewan-putih); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.5; }
+.lb-nama { font-size: 11px; font-weight: 700; fill: var(--hewan-putih); }
+.lb-finis { fill: var(--game-pasir); }
+.lb-bendera { font-size: 14px; }
+.lb-pembalap { transition: transform 0.8s ease-out; }
+.soal-game {
+  margin: 0;
+  font-size: 1.6em;
+  font-weight: 800;
+  text-align: center;
+}
+.grid-pilihan {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.grid-pilihan .pilihan { text-align: center; font-size: 1.2em; font-weight: 700; }
+.hl-senang { animation: letup 0.6s ease-out 1; }
+@media (prefers-reduced-motion: reduce) {
+  .lb-pembalap { transition: none; }
+  .hl-senang { animation: none; }
 }
