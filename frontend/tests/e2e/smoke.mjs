@@ -133,6 +133,12 @@ try {
 
   log('Modul 5: ringkasan');
   await klik('Operasi Campuran');
+  log('Modul 5: orientasi RMT');
+  await tunggu('Tujuanmu hari ini');
+  await klik('Lanjut →');
+  await tunggu('Cara berpikirmu');
+  await foto('04a-orientasi-rmt');
+  await klik('Aku siap, mulai →');
   await tunggu('Mengapa perlu aturan?');
   for (let i = 0; i < 3; i++) await klik('Lanjut →');
   await tunggu('Tambah dan kurang setara');
@@ -189,6 +195,13 @@ try {
     if (b.bentuk === 'pilihAlasan') await foto('09-literasi-alasan');
     await klik('Lanjut →');
   }
+
+  log('Modul 5: refleksi RMT');
+  await tunggu('Cara berpikir mana yang kamu pakai?');
+  await klik('Merumuskan masalah');
+  await klik('Latihan', { sel: '.saran-tanya button', persis: true });
+  await foto('10a-refleksi-rmt');
+  await klik('Lanjut →');
 
   log('Modul 5: refleksi Paas');
   await tunggu('usaha pikiranmu');

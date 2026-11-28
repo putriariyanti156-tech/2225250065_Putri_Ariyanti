@@ -4,7 +4,7 @@ Panduan untuk Claude Code saat bekerja di repositori ini.
 
 ## Tentang Proyek
 
-**Bilabul** (sebelumnya "BULAT") adalah aplikasi pembelajaran **Operasi Bilangan Bulat** untuk siswa SMP, berbasis **Cognitive Load Theory (CLT)**, dan bertujuan **menumbuhkembangkan literasi matematika** (kerangka PISA 2022 & AKM Numerasi). Berjalan di web (PWA) dan Android (Capacitor), dengan backend Python untuk sinkronisasi data dan dasbor guru. Ini adalah produk penelitian pengembangan (skripsi S1 Pendidikan Matematika), jadi **kebenaran matematika dan kesesuaian dengan desain instruksional lebih penting daripada fitur tambahan**.
+**Bilabul** (sebelumnya "BULAT") adalah aplikasi pembelajaran **Operasi Bilangan Bulat** untuk siswa SMP, memakai model pembelajaran **Rigorous Mathematical Thinking (RMT)** dengan prinsip **Cognitive Load Theory (CLT)**, dan bertujuan **menumbuhkembangkan literasi matematika** (kerangka PISA 2022 & AKM Numerasi). Berjalan di web (PWA) dan Android (Capacitor), dengan backend Python untuk sinkronisasi data dan dasbor guru. Ini adalah produk penelitian pengembangan (skripsi S1 Pendidikan Matematika), jadi **kebenaran matematika dan kesesuaian dengan desain instruksional lebih penting daripada fitur tambahan**.
 
 Baca sebelum mengerjakan fitur:
 - [PRD.md](PRD.md): fitur, prioritas (P0/P1/P2), kriteria penerimaan
@@ -14,6 +14,7 @@ Baca sebelum mengerjakan fitur:
 - [docs/06-ARSITEKTUR-TEKNIS.md](docs/06-ARSITEKTUR-TEKNIS.md): stack, struktur folder, model data, API
 - [docs/07-ROADMAP-DAN-TASKS.md](docs/07-ROADMAP-DAN-TASKS.md): urutan sprint & tugas
 - [docs/09-LITERASI-MATEMATIKA.md](docs/09-LITERASI-MATEMATIKA.md): kerangka & bank stimulus literasi matematika
+- [docs/10-RMT.md](docs/10-RMT.md): model RMT (Kinard & Kozulin, 2008) dan penerapannya (orientasi, fungsi kognitif, refleksi, Tanya AI sebagai mediator)
 
 ## Tech Stack
 
@@ -57,6 +58,8 @@ jupyter lab
 - **Semua logika belajar berjalan di frontend (JavaScript)**: mesin matematika, umpan balik, adaptif, penilaian soal objektif. Aplikasi harus tetap berfungsi penuh **tanpa internet dan tanpa backend**.
 - **Backend Python hanya untuk**: login guru, kelas & kode kelas, menerima sinkronisasi data, dasbor ringkasan, penilaian rubrik uraian, ekspor CSV/XLSX.
 - **AI DeepSeek (opsional)**: backend meneruskan permintaan "Petualangan Cerita" (`/api/ai/cerita`, `app/ai.py`) ke DeepSeek dengan `DEEPSEEK_API_KEY` dari `.env`. AI hanya menarasikan soal; bilangan & jawaban dari mesin matematika frontend (`src/lib/cerita.js`), yang juga memeriksa balasan AI dan memakai cerita bawaan bila offline/gagal. Hanya untuk siswa yang sudah bergabung ke kelas; tidak ada identitas siswa yang dikirim ke DeepSeek. Kunci API tidak boleh ada di frontend.
+- **Tanya AI** (`/api/ai/tanya`, `components/PanelTanya.jsx`, `lib/tanya.js`): tombol 💬 di kepala setiap halaman siswa (disembunyikan di `/tes`, `/mulai`, `/guru`). Konteks bagian yang dibuka dikirim lewat `useKonteksTanya(teks, tingkat)`; untuk soal yang belum dijawab, AI diminta memberi petunjuk, bukan jawaban akhir. Setiap hitungan `a op b = c` di jawaban AI diperiksa `periksaHitungan()` dengan mesin matematika. Email/nomor HP disamarkan; pertanyaan tidak disimpan. Dibatasi 8/menit & 60/hari per pengguna.
+- **RMT** (`lib/rmt.js`, `components/RMT.jsx`): tahap Orientasi (Fase I), label fase, chip fungsi kognitif di latihan, refleksi RMT sebelum skala beban (kejadian `refleksi_rmt`). Teks pedagogi RMT ada di `lib/rmt.js`, bukan di `src/content/`. Tanya AI berperan sebagai mediator RMT (`PROMPT_TANYA`).
 - **Jangan menduplikasi mesin matematika di Python.** Sumber kebenaran perhitungan ada di `frontend/src/lib/math/`.
 - **Analisis statistik penelitian** ditulis di `analisis/` (Python), bukan di backend maupun frontend.
 

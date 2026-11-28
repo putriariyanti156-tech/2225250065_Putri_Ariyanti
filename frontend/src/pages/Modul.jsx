@@ -11,6 +11,9 @@ import { PanelStimulus, ButirLiterasi } from '../components/Literasi.jsx';
 import { TombolAturanTanda, TombolStrategi } from '../components/Bantuan.jsx';
 import SkalaBeban from '../components/SkalaBeban.jsx';
 import { bunyikan } from '../lib/suara.js';
+import { useKonteksTanya } from '../lib/tanya.js';
+import { ChipFungsi, LabelFase, RefleksiRMT, TahapOrientasi } from '../components/RMT.jsx';
+import { RENCANA_MODUL } from '../lib/rmt.js';
 
 /** Setiap modul memakai warna identitasnya sendiri (token --mN) untuk tombol & kemajuan. */
 function warnaModul(id) {
@@ -20,6 +23,7 @@ function warnaModul(id) {
 }
 
 const NAMA_TAHAP = {
+  orientasi: 'Orientasi',
   kartu: 'Ringkasan',
   contoh: 'Contoh',
   latihan: 'Latihan',
@@ -39,6 +43,7 @@ function TahapKartu({ modul, lanjut }) {
   const [i, setI] = useState(0);
   const k = modul.kartu[i];
   const akhir = i === modul.kartu.length - 1;
+  useKonteksTanya(`Kartu materi "${k.judul}": ${k.teks}`, 1);
   return (
     <>
       <div className="tumpuk">
@@ -98,6 +103,7 @@ function TahapLatihan({ modul, lanjut }) {
   const [i, setI] = useState(0);
   const hasil = useRef([]);
   const soal = modul.latihan[i];
+  const fungsi = RENCANA_MODUL[modul.id]?.fungsi || [];
   const selesai = (h) => {
     hasil.current[i] = h.benarPertama;
     if (i + 1 < modul.latihan.length) setI(i + 1);
@@ -112,6 +118,7 @@ function TahapLatihan({ modul, lanjut }) {
         <span className="lencana">{soal.id}</span>
       </div>
       <Kemajuan total={modul.latihan.length} aktif={i} />
+      {fungsi.length > 0 && <ChipFungsi key={soal.id} kunci={fungsi[i % fungsi.length]} />}
       <SoalLatihan key={soal.id} soal={soal} modulId={modul.id} selesai={selesai} />
     </div>
   );
@@ -197,10 +204,12 @@ function TahapLiterasi({ modul, lanjut }) {
 
 function TahapRefleksi({ modul, selesai }) {
   const [aktif, setAktif] = useState(null);
+  const [rmtSelesai, setRmtSelesai] = useState(false);
   useEffect(() => {
     ambilPengaturan().then((p) => setAktif(p.instrumenPenelitianAktif));
   }, []);
   if (aktif === null) return null;
+  if (!rmtSelesai) return <RefleksiRMT modul={modul} selesai={() => setRmtSelesai(true)} />;
   return (
     <div className="tumpuk">
       <Pemandu>Kamu sudah sampai di akhir modul {modul.nomor}. Keren!</Pemandu>
@@ -229,7 +238,7 @@ export default function Modul() {
   const modul = ambilModul(id);
   const tahapan = useMemo(() => {
     if (!modul) return [];
-    return ['kartu', 'contoh', modul.latihan.length && 'latihan', modul.jelaskan.length && 'jelaskan', modul.literasi.length && 'literasi', 'refleksi'].filter(Boolean);
+    return ['orientasi', 'kartu', 'contoh', modul.latihan.length && 'latihan', modul.jelaskan.length && 'jelaskan', modul.literasi.length && 'literasi', 'refleksi'].filter(Boolean);
   }, [modul]);
   const [t, setT] = useState(null);
   const skor = useRef({ latihan: [], literasi: [] });
@@ -241,6 +250,8 @@ export default function Modul() {
       setT(idx);
     });
   }, [modul, tahapan]);
+
+  useKonteksTanya(modul && t !== null ? `Modul ${modul.nomor}: ${modul.judul} (tahap ${NAMA_TAHAP[tahapan[t]]})` : null);
 
   if (!modul) return <main className="halaman"><Kepala judul="Modul tidak ditemukan" /></main>;
   if (t === null) return null;
@@ -285,7 +296,9 @@ export default function Modul() {
           </button>
         ))}
       </nav>
+      <LabelFase tahap={nama} />
 
+      {nama === 'orientasi' && <TahapOrientasi modul={modul} lanjut={lanjut} />}
       {nama === 'kartu' && <TahapKartu modul={modul} lanjut={lanjut} />}
       {nama === 'contoh' && <TahapContoh modul={modul} lanjut={lanjut} />}
       {nama === 'latihan' && <TahapLatihan modul={modul} lanjut={lanjut} />}
