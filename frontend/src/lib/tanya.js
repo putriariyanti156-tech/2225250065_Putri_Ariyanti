@@ -149,7 +149,7 @@ async function bacaPesanGalat(res) {
 }
 
 /** Model Gemini gratis, dicoba berurutan bila salah satu sudah tidak tersedia. */
-const MODEL_GEMINI = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+const MODEL_GEMINI = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
 
 /** @returns {'gemini'|'deepseek'|''} */
 export function jenisKunciAi(kunci) {
@@ -207,7 +207,9 @@ async function tanyaLangsung(kunci, pertanyaan, konteks, riwayat, signal) {
     if (res.ok) break;
     pesanGalat = await bacaPesanGalat(res);
     // model sudah tidak tersedia → coba model berikutnya
-    if (!(res.status === 404 || (res.status === 400 && /model/i.test(pesanGalat) && !/api key|auth key/i.test(pesanGalat)))) break;
+    const modelTakAda = res.status === 404 || (res.status === 400 && /model/i.test(pesanGalat) && !/api key|auth key/i.test(pesanGalat));
+    const modelPenuh = [429, 500, 503].includes(res.status); // kuota/antrean per model → model lain mungkin lowong
+    if (!modelTakAda && !modelPenuh) break;
   }
   const nama = gemini ? 'Gemini' : 'DeepSeek';
   if (res.status === 401 || /api key|api_key|auth key|authorization/i.test(pesanGalat)) {
@@ -215,6 +217,7 @@ async function tanyaLangsung(kunci, pertanyaan, konteks, riwayat, signal) {
   }
   if (res.status === 402) throw new Error('Saldo DeepSeek habis. Pakai kunci Gemini yang gratis, atau isi saldo.');
   if (res.status === 429) throw new Error('Terlalu banyak pertanyaan. Tunggu sebentar, lalu coba lagi.');
+  if (res.status === 503 || res.status === 500) throw new Error('Server AI sedang penuh. Tunggu 1 menit, lalu kirim lagi.');
   if (!res.ok) throw new Error(`Tanya AI bermasalah (${res.status}): ${pesanGalat.slice(0, 150) || 'coba lagi sebentar lagi.'}`);
   const data = await res.json();
   let teks = (data?.choices?.[0]?.message?.content || '').replace(/[*#`]+/g, '').trim();
