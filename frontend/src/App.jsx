@@ -13,6 +13,7 @@ import Lab from './pages/Lab.jsx';
 import Cerita from './pages/Cerita.jsx';
 import GuruMasuk from './pages/guru/GuruMasuk.jsx';
 import GuruKelas from './pages/guru/GuruKelas.jsx';
+import PanelTanya from './components/PanelTanya.jsx';
 
 const KonteksProfil = createContext({ profil: null, muatUlang: async () => {} });
 export const useProfil = () => useContext(KonteksProfil);
@@ -62,6 +63,7 @@ export default function App() {
             <Route path="/guru/kelas/:id" element={<GuruKelas />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          <PanelTanya />
         </Penjaga>
       </HashRouter>
     </KonteksProfil.Provider>

@@ -5,6 +5,7 @@ import { bacaAngka, fmt } from '../lib/math/format.js';
 import { simpan } from '../lib/db.js';
 import { NAMA_INDIKATOR, NAMA_KONTEKS } from '../lib/konten.js';
 import { bunyikan } from '../lib/suara.js';
+import { useKonteksTanya } from '../lib/tanya.js';
 
 /** Stimulus tetap terlihat saat menjawab (bisa diciutkan) agar tidak terjadi split attention. */
 export function PanelStimulus({ stimulus }) {
@@ -90,6 +91,7 @@ export function ButirLiterasi({ butir, stimulusId, mode = 'latihan', modulId = n
   const [terkirim, setTerkirim] = useState(false);
   const [benar, setBenar] = useState(null);
   const [uraian, setUraian] = useState('');
+  useKonteksTanya(mode === 'latihan' ? `Soal literasi yang sedang dikerjakan (beri petunjuk, jangan jawaban akhir): ${butir.soal}` : null, 1);
   const [bahas, setBahas] = useState(false);
   const mulai = useRef(Date.now());
   const latihan = mode === 'latihan';

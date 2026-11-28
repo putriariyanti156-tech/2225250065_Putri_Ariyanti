@@ -4,6 +4,7 @@ import GarisBilangan from '../components/GarisBilangan.jsx';
 import InputJawaban from '../components/InputJawaban.jsx';
 import { bacaAngka, fmt, fmtOperand } from '../lib/math/format.js';
 import { NavBawah } from './Beranda.jsx';
+import { useKonteksTanya } from '../lib/tanya.js';
 
 /** Lab "Coba sendiri": siswa memasukkan soal, garis bilangan memvisualisasikannya. */
 export default function Lab() {
@@ -13,6 +14,7 @@ export default function Lab() {
   const [aktif, setAktif] = useState('a');
   const [tampil, setTampil] = useState(null);
   const [galat, setGalat] = useState('');
+  useKonteksTanya(`Lab Garis Bilangan${tampil ? `: siswa mencoba ${tampil.teks}` : ''}`);
 
   const jalankan = () => {
     const x = bacaAngka(a);

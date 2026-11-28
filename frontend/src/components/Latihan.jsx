@@ -9,6 +9,7 @@ import { diagnosa } from '../lib/math/diagnosa.js';
 import { simpan, catatKejadian } from '../lib/db.js';
 import { ambilContoh, MISKONSEPSI } from '../lib/konten.js';
 import { bunyikan } from '../lib/suara.js';
+import { useKonteksTanya } from '../lib/tanya.js';
 
 /** Mencatat satu percobaan menjawab ke IndexedDB (dan antrean sinkron). */
 function useCatatan(soal, modulId) {
@@ -571,6 +572,8 @@ export function SoalCerita({ soal, modulId, selesai }) {
 
 export function SoalLatihan(props) {
   const t = props.soal.tipe;
+  const isiSoal = props.soal.soal || (props.soal.kalimat || []).join(' ');
+  useKonteksTanya(`Soal latihan yang sedang dikerjakan siswa (beri petunjuk, jangan jawaban akhir): ${isiSoal}`, 1);
   if (t === 'pilihan') return <SoalPilihan {...props} />;
   if (t === 'cerita') return <SoalCerita {...props} />;
   return <SoalEkspresi {...props} />;

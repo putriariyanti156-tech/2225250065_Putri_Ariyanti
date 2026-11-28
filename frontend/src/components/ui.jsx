@@ -3,6 +3,7 @@ import { kalimatSemangat } from '../lib/semangat.js';
 import { useNavigate } from 'react-router-dom';
 import TemanBelajar from './TemanBelajar.jsx';
 import { useTokoh } from '../lib/tokoh.js';
+import TombolTanya from './TombolTanya.jsx';
 
 export function Kepala({ judul, kembali = '/', kanan = null }) {
   const nav = useNavigate();
@@ -15,6 +16,7 @@ export function Kepala({ judul, kembali = '/', kanan = null }) {
       )}
       <h1>{judul}</h1>
       {kanan}
+      <TombolTanya />
     </header>
   );
 }

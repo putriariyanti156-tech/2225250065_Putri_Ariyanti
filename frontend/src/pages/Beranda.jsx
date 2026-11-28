@@ -6,6 +6,7 @@ import { useProfil } from '../App.jsx';
 import { useTokoh } from '../lib/tokoh.js';
 import { Bintang } from '../components/ui.jsx';
 import PasangAplikasi from '../components/PasangAplikasi.jsx';
+import TombolTanya from '../components/TombolTanya.jsx';
 
 const LABEL_STATUS = { belum: 'Belum', sedang: 'Sedang', selesai: 'Selesai' };
 
@@ -56,6 +57,7 @@ export default function Beranda() {
           Halo, {profil?.kodeSiswa} 👋
         </h1>
         <span className="kecil">{profil?.kelas}</span>
+        <TombolTanya />
       </header>
 
       <div className="tumpuk">

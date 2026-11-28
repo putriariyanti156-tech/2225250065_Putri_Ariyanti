@@ -58,6 +58,7 @@ Catatan:
 | `SkalaBeban` | Skala 1–9 dengan label ujung "sangat-sangat ringan" – "sangat-sangat berat" |
 | `PemanduSebaya` | Bima (laki-laki) atau Sari (perempuan), dipilih siswa di layar sambutan/Pengaturan; siswa SMP berseragam (SVG) + gelembung teks. Diam saat menyapa; bereaksi sekali (senang/berpikir/semangat) setelah siswa memeriksa jawaban di Petualangan Cerita |
 | `BunyiUmpanBalik` | Nada singkat benar (naik) / salah (turun lembut) di latihan & cerita; dibuat Web Audio (offline); bisa dimatikan di Pengaturan; tidak ada di tes |
+| `PanelTanya` (Tanya AI) | Tombol 💬 Tanya di kepala halaman → lembar bawah tanya-jawab dengan teman belajar. Menampilkan bagian yang sedang dibuka, contoh pertanyaan, dan peringatan bila hitungan AI keliru. Tidak ada di tes |
 | `KalimatSemangat` | Satu kalimat penyemangat (≤ 8 kata) di bawah umpan balik salah pada latihan & cerita; tidak untuk pesan galat atau tes |
 | `GambarKonteks` | Garis bilangan vertikal bergambar konteks di setiap soal Petualangan Cerita. Titik 0 bermakna sesuai tema (permukaan laut, 0°C, lantai dasar, pos istirahat, skor 0, impas); atas positif, bawah negatif; hasil digambar setelah siswa menjawab |
 | Tampilan "Laut" | Opsi di Pengaturan (bawaan "Biasa"): warna toska, ombak statis di kepala/kaki halaman, gelembung di kartu progres. Hiasan, bukan materi |

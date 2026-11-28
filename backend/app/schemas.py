@@ -174,3 +174,20 @@ class CeritaOut(BaseModel):
     cerita: str
     pertanyaan: str
     tafsir: str
+
+
+class PesanRiwayat(BaseModel):
+    peran: Literal["siswa", "ai"]
+    teks: str = Field(max_length=1200)
+
+
+class TanyaReq(BaseModel):
+    """Pertanyaan bebas seputar materi. `konteks`: bagian aplikasi yang sedang dibuka (tanpa identitas)."""
+
+    pertanyaan: str = Field(min_length=2, max_length=400)
+    konteks: str = Field(default="", max_length=800)
+    riwayat: list[PesanRiwayat] = Field(default_factory=list, max_length=8)
+
+
+class TanyaOut(BaseModel):
+    jawaban: str

@@ -27,6 +27,8 @@ def klien():
     security.batas_masuk.catatan.clear()
     security.batas_gabung.catatan.clear()
     security.batas_ai.catatan.clear()
+    security.batas_tanya_menit.catatan.clear()
+    security.batas_tanya_hari.catatan.clear()
     with SesiLokal() as db:
         db.add(Guru(email="guru@sekolah.id", nama="Bu Guru", hash_sandi=hash_sandi("rahasia123")))
         db.add(Guru(email="lain@sekolah.id", nama="Pak Lain", hash_sandi=hash_sandi("rahasia123")))

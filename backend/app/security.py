@@ -110,3 +110,6 @@ class PembatasLaju:
 batas_masuk = PembatasLaju(batas=10, detik=60)
 batas_gabung = PembatasLaju(batas=20, detik=60)
 batas_ai = PembatasLaju(batas=10, detik=60)
+# Tanya AI: per pengguna, maks. 8 pertanyaan/menit dan 60 pertanyaan/hari (menjaga kuota kunci API).
+batas_tanya_menit = PembatasLaju(batas=8, detik=60)
+batas_tanya_hari = PembatasLaju(batas=60, detik=24 * 3600)

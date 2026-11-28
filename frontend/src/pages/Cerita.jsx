@@ -9,6 +9,7 @@ import { catatKejadian } from '../lib/db.js';
 import { LEVEL, TEMA, ambilCerita, buatSoal } from '../lib/cerita.js';
 import { NavBawah } from './Beranda.jsx';
 import { bunyikan } from '../lib/suara.js';
+import { useKonteksTanya } from '../lib/tanya.js';
 
 /**
  * Gerakan garis bilangan untuk soal (dipakai sebagai petunjuk), atau null bila
@@ -65,6 +66,13 @@ export default function Cerita() {
   const [galat, setGalat] = useState('');
   const [terpecahkan, setTerpecahkan] = useState(0);
   const [bintangSesi, setBintangSesi] = useState(0);
+  useKonteksTanya(
+    naskah && soal
+      ? `Petualangan Cerita. Cerita: ${naskah.cerita} Pertanyaan: ${naskah.pertanyaan} ${
+          selesai ? `(Sudah dijawab; jawabannya ${soal.jawaban}.)` : '(Siswa belum selesai menjawab: beri petunjuk, jangan jawaban akhir.)'
+        }`
+      : 'Petualangan Cerita (memilih tema)',
+  );
 
   const ceritaBaru = async (p = pilihan, l = level) => {
     const t = p === 'acak' ? pilihAcak(TEMA).id : p;
