@@ -194,6 +194,144 @@ function dasarLaut(scene) {
 }
 
 /**
+ * Langit bawah laut bergaya kartun (rancangan sendiri): gradasi cerah, matahari di balik
+ * permukaan air, permukaan bergelombang, kilau pastel melayang, dan sinar cahaya.
+ */
+function langitBawahLaut() {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 256;
+  const g = c.getContext('2d');
+  const hex = (t, d) => `#${warna(t, d).getHexString()}`;
+  const gr = g.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, hex('--laut-cerah-atas', '#c9f6ff'));
+  gr.addColorStop(0.55, hex('--laut-cerah-kabut', '#8fe6f2'));
+  gr.addColorStop(1, hex('--laut-cerah', '#3fd0e6'));
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 512, 256);
+  // Matahari yang berpendar dari balik permukaan.
+  const mt = g.createRadialGradient(380, 10, 4, 380, 10, 90);
+  mt.addColorStop(0, 'rgba(255,255,230,0.95)');
+  mt.addColorStop(1, 'rgba(255,255,230,0)');
+  g.fillStyle = mt;
+  g.fillRect(250, 0, 262, 120);
+  // Kilau pastel: bintang berujung delapan yang lembut (bentuk rancangan sendiri).
+  const pastel = ['rgba(255,214,231,0.55)', 'rgba(221,214,254,0.55)', 'rgba(254,240,138,0.5)', 'rgba(187,247,208,0.55)'];
+  const kilau = (x, y, r, warnaK) => {
+    g.fillStyle = warnaK;
+    g.beginPath();
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const rr = i % 2 ? r * 0.45 : r;
+      g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    }
+    g.closePath();
+    g.fill();
+  };
+  for (let i = 0; i < 14; i++) kilau(20 + ((i * 97) % 480), 30 + ((i * 53) % 150), 10 + (i % 4) * 6, pastel[i % pastel.length]);
+  // Riak cahaya di permukaan air.
+  g.strokeStyle = 'rgba(255,255,255,0.55)';
+  g.lineWidth = 3;
+  for (let baris = 0; baris < 3; baris++) {
+    g.beginPath();
+    for (let x = 0; x <= 512; x += 8) g.lineTo(x, 14 + baris * 16 + Math.sin(x / 22 + baris) * 4);
+    g.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  return tex;
+}
+
+/** Kehidupan laut di latar: langit, permukaan air, sinar, gerombolan ikan, ubur-ubur. */
+function kehidupanLaut(scene) {
+  // Langit di belakang adegan (bidang lengkung besar).
+  const texLangit = langitBawahLaut();
+  const langit = new THREE.Mesh(new THREE.CylinderGeometry(24, 24, 18, 32, 1, true, Math.PI * 0.7, Math.PI * 0.6), new THREE.MeshBasicMaterial({ map: texLangit, side: THREE.BackSide, fog: false }));
+  langit.position.set(0, 6, 8);
+  scene.add(langit);
+
+  // Permukaan air bergelombang di atas.
+  const geoAtas = new THREE.PlaneGeometry(40, 30, 40, 20);
+  const permukaan = new THREE.Mesh(geoAtas, new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, side: THREE.DoubleSide, roughness: 0.1, emissive: 0xbff6ff, emissiveIntensity: 0.4, fog: false }));
+  permukaan.rotation.x = Math.PI / 2;
+  permukaan.position.y = 5.5;
+  scene.add(permukaan);
+  const posAtas = geoAtas.attributes.position;
+
+  // Sinar cahaya menembus air.
+  const matSinar = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  const sinar = [-6, -3, 0.5, 3.5, 6.5].map((x, i) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 9), matSinar);
+    m.position.set(x, 1.5, -2 - (i % 2) * 2);
+    m.rotation.z = -0.35;
+    scene.add(m);
+    return m;
+  });
+
+  // Gerombolan ikan kecil di latar.
+  const warnaIkan = ['--karang-1', '--bintang-laut', '--karang-3', '--hewan-badut'];
+  const geoBadanIkan = new THREE.SphereGeometry(0.12, 10, 8);
+  const geoEkorIkan = new THREE.ConeGeometry(0.08, 0.12, 6);
+  const gerombolan = [0, 1, 2].map((k) => {
+    const grup = new THREE.Group();
+    const mat = new THREE.MeshStandardMaterial({ color: warna(warnaIkan[k], '#fb7185'), roughness: 0.4 });
+    for (let i = 0; i < 7; i++) {
+      const ikan = new THREE.Group();
+      const b = new THREE.Mesh(geoBadanIkan, mat);
+      b.scale.set(1.6, 1, 0.7);
+      const e = new THREE.Mesh(geoEkorIkan, mat);
+      e.rotation.z = Math.PI / 2;
+      e.position.x = -0.22;
+      ikan.add(b, e);
+      ikan.position.set((i % 4) * 0.35, Math.floor(i / 4) * 0.3 + (i % 2) * 0.1, (i % 3) * 0.2);
+      grup.add(ikan);
+    }
+    grup.position.set(-12 + k * 8, 1.4 + k * 0.7, -6 - k * 1.5);
+    if (k === 1) grup.rotation.y = Math.PI;
+    scene.add(grup);
+    return { grup, laju: (k === 1 ? -1 : 1) * (0.9 + k * 0.3) };
+  });
+
+  // Ubur-ubur yang melayang.
+  const uburUbur = ['--karang-3', '--karang-1', '--jalur-2'].map((t, i) => {
+    const g = new THREE.Group();
+    const mat = new THREE.MeshStandardMaterial({ color: warna(t, '#f0abfc'), transparent: true, opacity: 0.6, emissive: warna(t, '#f0abfc'), emissiveIntensity: 0.25 });
+    const kubah = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat);
+    g.add(kubah);
+    for (let k = 0; k < 5; k++) {
+      const t2 = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.7, 4), mat);
+      t2.position.set(Math.cos(k * 1.25) * 0.18, -0.35, Math.sin(k * 1.25) * 0.18);
+      g.add(t2);
+    }
+    g.position.set(-5 + i * 5, 2 + i * 0.4, -5 - i);
+    scene.add(g);
+    return { g, dasar: g.position.y, fase: i * 2 };
+  });
+
+  return (w, dt) => {
+    texLangit.offset.x = (w * 0.004) % 1;
+    for (let i = 0; i < posAtas.count; i++) {
+      const x = posAtas.getX(i);
+      const y = posAtas.getY(i);
+      posAtas.setZ(i, Math.sin(x * 0.6 + w * 1.2) * 0.15 + Math.cos(y * 0.5 + w) * 0.12);
+    }
+    posAtas.needsUpdate = true;
+    sinar.forEach((m, i) => (m.material.opacity = 0.08 + Math.sin(w * 0.8 + i) * 0.05));
+    gerombolan.forEach((x) => {
+      x.grup.position.x += x.laju * dt;
+      if (x.grup.position.x > 12) x.grup.position.x = -12;
+      if (x.grup.position.x < -12) x.grup.position.x = 12;
+      x.grup.children.forEach((ikan, i) => (ikan.position.y += Math.sin(w * 3 + i) * 0.002));
+    });
+    uburUbur.forEach((u) => {
+      u.g.position.y = u.dasar + Math.sin(w * 0.8 + u.fase) * 0.3;
+      u.g.scale.set(1 + Math.sin(w * 2 + u.fase) * 0.08, 1 - Math.sin(w * 2 + u.fase) * 0.08, 1 + Math.sin(w * 2 + u.fase) * 0.08);
+    });
+  };
+}
+
+/**
  * Lintasan balap 3D.
  * @param {{pembalap: {id:any, langkah:number, pemain?:boolean}[], finis:number, onGagal?:() => void}} props
  */
@@ -204,31 +342,67 @@ export function Balap3D({ pembalap, finis, onGagal }) {
 
   const kunci = pembalap.map((p) => p.id).join(',');
   useEffect(() => {
-    // Kamera dijauhkan otomatis agar seluruh lintasan muat di layar sempit (HP).
+    // Kamera rendah agar laut lebih terlihat daripada pasir; dijauhkan otomatis di layar sempit.
+    const kameraDasar = new THREE.Vector3();
     const pasKamera = (cam) => {
       const hf = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect);
       const d = Math.max(7, 6.9 / Math.tan(hf / 2));
-      cam.position.set(0, d * 0.62, d * 0.8);
-      cam.lookAt(0, -0.6, -0.3);
+      kameraDasar.set(0, d * 0.3, d * 0.95);
+      cam.position.copy(kameraDasar);
+      cam.lookAt(0, 0.35, -1);
     };
-    const s = siapkan(wadah.current, 270, onGagal, pasKamera);
+    const s = siapkan(wadah.current, 290, onGagal, pasKamera);
     if (!s) return undefined;
     const { renderer, scene, camera } = s;
 
     const animasiLaut = dasarLaut(scene);
+    const animasiHidup = kehidupanLaut(scene);
     const AWAL = -4.6;
     const AKHIR = 4.6;
     const zJalur = (i) => 2 - i * 2;
+    const xLangkah = (l) => AWAL + (Math.min(l, finis) / finis) * (AKHIR - AWAL);
+    const pastel = ['--jalur-1', '--jalur-2', '--jalur-3'];
 
-    // Jalur dan gapura finis.
+    // Jalur pastel dengan tepi bercahaya + garis start.
+    const tepi = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.6, transparent: true, opacity: 0.85 });
     pembalap.forEach((p, i) => {
       const jalur = new THREE.Mesh(
-        new THREE.BoxGeometry(AKHIR - AWAL + 1.5, 0.04, 1.6),
-        new THREE.MeshStandardMaterial({ color: warna(p.pemain ? '--primary' : '--hewan-putih'), transparent: true, opacity: p.pemain ? 0.4 : 0.35 }),
+        new THREE.BoxGeometry(AKHIR - AWAL + 1.5, 0.04, 1.5),
+        new THREE.MeshStandardMaterial({ color: warna(p.pemain ? '--primary' : pastel[i % 3], '#a7f3d0'), transparent: true, opacity: p.pemain ? 0.45 : 0.6, roughness: 0.3 }),
       );
       jalur.position.set((AWAL + AKHIR) / 2, -1.15, zJalur(i));
       jalur.receiveShadow = true;
       scene.add(jalur);
+      for (const dz of [-0.78, 0.78]) {
+        const garis = new THREE.Mesh(new THREE.BoxGeometry(AKHIR - AWAL + 1.5, 0.05, 0.05), tepi);
+        garis.position.set((AWAL + AKHIR) / 2, -1.12, zJalur(i) + dz);
+        scene.add(garis);
+      }
+    });
+    const start = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.06, 6), tepi);
+    start.position.set(AWAL - 0.6, -1.12, 0);
+    scene.add(start);
+
+    // Cincin cahaya di setiap langkah tiap jalur; berubah emas saat dilewati pemain.
+    const geoCincin = new THREE.TorusGeometry(0.42, 0.035, 8, 28);
+    const cincinLangkah = pembalap.map((p, i) =>
+      Array.from({ length: finis - 1 }, (_, k) => {
+        const m = new THREE.Mesh(geoCincin, new THREE.MeshStandardMaterial({ color: warna(pastel[i % 3], '#a7f3d0'), emissive: warna(pastel[i % 3], '#a7f3d0'), emissiveIntensity: 0.5, transparent: true, opacity: 0.75 }));
+        m.rotation.y = Math.PI / 2;
+        m.position.set(xLangkah(k + 1), -0.3, zJalur(i));
+        scene.add(m);
+        return m;
+      }),
+    );
+    const emas = warna('--bintang-laut', '#facc15');
+
+    // Gapura finis pelangi + spanduk kotak-kotak.
+    const pelangi = ['--karang-4', '--karang-2', '--bintang-laut', '--karang-5', '--laut-cerah', '--karang-3'];
+    pelangi.forEach((t, i) => {
+      const busur = new THREE.Mesh(new THREE.TorusGeometry(3.4 - i * 0.12, 0.06, 8, 40, Math.PI), new THREE.MeshStandardMaterial({ color: warna(t, '#ffffff'), emissive: warna(t, '#ffffff'), emissiveIntensity: 0.35 }));
+      busur.rotation.y = Math.PI / 2;
+      busur.position.set(AKHIR + 0.7, -1.15, 0);
+      scene.add(busur);
     });
     const papan = document.createElement('canvas');
     papan.width = 64;
@@ -238,25 +412,18 @@ export function Balap3D({ pembalap, finis, onGagal }) {
       ctx.fillStyle = (x + y) % 2 ? '#111111' : '#ffffff';
       ctx.fillRect(x * 4, y * 4, 4, 4);
     }
-    const tiang = new THREE.MeshStandardMaterial({ color: warna('--game-pasir', '#fde68a') });
-    for (const z of [3.2, -3.2]) {
-      const t = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 3.4, 10), tiang);
-      t.position.set(AKHIR + 0.6, 0.5, z);
-      t.castShadow = true;
-      scene.add(t);
-    }
-    const spanduk = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.5, 6.4), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(papan) }));
-    spanduk.position.set(AKHIR + 0.6, 2.1, 0);
-    scene.add(spanduk);
+    const garisFinis = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.06, 6), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(papan) }));
+    garisFinis.position.set(AKHIR + 0.7, -1.12, 0);
+    scene.add(garisFinis);
 
-    // Hewan + cincin penanda pemain.
+    // Hewan + cincin penanda pemain + jejak gelembung.
     const hewan = pembalap.map((p, i) => {
       const g = buatHewan3D(p.id);
-      g.scale.setScalar(0.85);
+      g.scale.setScalar(1.1);
       g.position.set(AWAL, -0.35, zJalur(i));
       scene.add(g);
       if (p.pemain) {
-        const cincin = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.05, 8, 32), new THREE.MeshStandardMaterial({ color: warna('--bintang-laut', '#facc15'), emissive: warna('--bintang-laut', '#facc15'), emissiveIntensity: 0.6 }));
+        const cincin = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.05, 8, 32), new THREE.MeshStandardMaterial({ color: emas, emissive: emas, emissiveIntensity: 0.7 }));
         cincin.rotation.x = Math.PI / 2;
         cincin.position.y = -1.05;
         cincin.position.z = zJalur(i);
@@ -265,21 +432,58 @@ export function Balap3D({ pembalap, finis, onGagal }) {
       }
       return g;
     });
+    const matJejak = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 });
+    const geoJejak = new THREE.SphereGeometry(1, 8, 6);
+    const jejak = Array.from({ length: 24 }, () => {
+      const b = new THREE.Mesh(geoJejak, matJejak);
+      b.visible = false;
+      scene.add(b);
+      return { b, umur: 0 };
+    });
+    let jejakBerikut = 0;
 
     const gerak = geraklah();
     let sebelum = 0;
     const henti = putar((w) => {
       const dt = Math.min(w - sebelum, 0.1);
       sebelum = w;
-      if (gerak) animasiLaut(w, dt);
+      if (gerak) {
+        animasiLaut(w, dt);
+        animasiHidup(w, dt);
+        camera.position.set(kameraDasar.x + Math.sin(w * 0.25) * 0.35, kameraDasar.y + Math.sin(w * 0.4) * 0.12, kameraDasar.z);
+        camera.lookAt(0, 0.35, -1);
+      }
       hewan.forEach((g, i) => {
         const p = data.current[i];
-        const target = AWAL + (Math.min(p.langkah, finis) / finis) * (AKHIR - AWAL);
-        g.position.x = gerak ? g.position.x + (target - g.position.x) * Math.min(1, dt * 3) : target;
+        const target = xLangkah(p.langkah);
+        const jarak = target - g.position.x;
+        g.position.x = gerak ? g.position.x + jarak * Math.min(1, dt * 3) : target;
         g.position.y = -0.35 + (gerak ? Math.sin(w * 2.2 + i) * 0.12 : 0);
         g.rotation.z = gerak ? Math.sin(w * 2.2 + i) * 0.08 : 0;
         if (gerak) g.userData.gerak?.(w + i);
         if (g.userData.cincin) g.userData.cincin.position.x = g.position.x;
+        // Jejak gelembung saat pemain melaju.
+        if (gerak && p.pemain && jarak > 0.05 && Math.random() < 0.6) {
+          const j = jejak[jejakBerikut++ % jejak.length];
+          j.b.position.set(g.position.x - 0.5, g.position.y + (Math.random() - 0.5) * 0.3, g.position.z + (Math.random() - 0.5) * 0.3);
+          j.b.scale.setScalar(0.05 + Math.random() * 0.06);
+          j.b.visible = true;
+          j.umur = 1;
+        }
+        // Cincin langkah: emas untuk yang sudah dilewati pemain, berdenyut pelan.
+        cincinLangkah[i].forEach((c, k) => {
+          if (p.pemain && p.langkah >= k + 1) {
+            c.material.color.copy(emas);
+            c.material.emissive.copy(emas);
+          }
+          if (gerak) c.scale.setScalar(1 + Math.sin(w * 3 + k) * 0.06);
+        });
+      });
+      jejak.forEach((j) => {
+        if (!j.b.visible) return;
+        j.umur -= dt * 1.5;
+        j.b.position.y += dt * 0.6;
+        j.b.visible = j.umur > 0;
       });
       renderer.render(scene, camera);
     });
