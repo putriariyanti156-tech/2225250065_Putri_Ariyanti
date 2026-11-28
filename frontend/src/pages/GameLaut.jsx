@@ -1,9 +1,13 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Kepala, Umpan, Bintang } from '../components/ui.jsx';
 import HewanLaut from '../components/HewanLaut.jsx';
 import { SKIN, gantiSkin, useSkin } from '../lib/skin.js';
 import { GARIS_FINIS, MAKS_SOAL_BALAP, POIN_BENAR, buatSoalBalap, hasilAkhir, langkahLawan, langkahPemain, pilihLawan, poinJawaban } from '../lib/gameLaut.js';
-import { hentikanMusik, mulaiMusik } from '../lib/musik.js';
+import { LAGU, hentikanMusik, mulaiMusik } from '../lib/musik.js';
+
+// Adegan 3D (three.js) dimuat terpisah hanya saat game dibuka.
+const Balap3D = lazy(() => import('../components/Adegan3D.jsx').then((m) => ({ default: m.Balap3D })));
+const Pratinjau3D = lazy(() => import('../components/Adegan3D.jsx').then((m) => ({ default: m.Pratinjau3D })));
 import { ambilPengaturan, catatKejadian, simpanPengaturan } from '../lib/db.js';
 import { bunyikan } from '../lib/suara.js';
 import { fmt } from '../lib/math/format.js';
@@ -71,8 +75,52 @@ function DasarLaut({ lebar, tinggi }) {
   );
 }
 
-/** Lintasan balap bawah laut: 3 jalur, garis finis di kanan, poin tiap pembalap. */
-function Lintasan({ pembalap }) {
+/** Poin sementara tiap pembalap. */
+function SkorBalap({ pembalap }) {
+  return (
+    <ul className="skor-balap" aria-label="Poin sementara">
+      {pembalap.map((p) => (
+        <li key={p.id} className={p.pemain ? 'pemain' : ''}>
+          <HewanLaut id={p.id} ukuran={22} hadapKanan />
+          <span>{p.pemain ? 'Kamu' : p.nama}</span>
+          <strong>{p.poin}</strong>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Lintasan 3D bila didukung; lintasan 2D sebagai cadangan. */
+function LintasanBalap({ pembalap, pakai3D, gagal }) {
+  if (!pakai3D) return <Lintasan pembalap={pembalap} />;
+  return (
+    <>
+      <SkorBalap pembalap={pembalap} />
+      <Suspense fallback={<Lintasan pembalap={pembalap} tanpaSkor />}>
+        <Balap3D pembalap={pembalap} finis={GARIS_FINIS} onGagal={gagal} />
+      </Suspense>
+    </>
+  );
+}
+
+/** Pilihan lagu latar. */
+function PilihLagu({ lagu, ubah }) {
+  return (
+    <div className="pilih-lagu">
+      <span className="kecil">🎵 Musik:</span>
+      <div className="saran-tanya" role="radiogroup" aria-label="Pilih musik">
+        {Object.entries(LAGU).map(([id, l]) => (
+          <button key={id} type="button" role="radio" aria-checked={lagu === id} className={`chip ${lagu === id ? 'dipilih' : ''}`} onClick={() => ubah(id)}>
+            {l.ikon} {l.nama}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Lintasan balap bawah laut 2D: 3 jalur, garis finis di kanan, poin tiap pembalap. */
+function Lintasan({ pembalap, tanpaSkor = false }) {
   const LEBAR = 340;
   const FINIS = 300;
   const TINGGI = 58;
@@ -81,15 +129,7 @@ function Lintasan({ pembalap }) {
   const x = (p) => 6 + (Math.min(p, GARIS_FINIS) / GARIS_FINIS) * (FINIS - 6 - 46);
   return (
     <>
-      <ul className="skor-balap" aria-label="Poin sementara">
-        {pembalap.map((p) => (
-          <li key={p.id} className={p.pemain ? 'pemain' : ''}>
-            <HewanLaut id={p.id} ukuran={22} hadapKanan />
-            <span>{p.pemain ? 'Kamu' : p.nama}</span>
-            <strong>{p.poin}</strong>
-          </li>
-        ))}
-      </ul>
+      {!tanpaSkor && <SkorBalap pembalap={pembalap} />}
       <svg viewBox={`0 0 ${LEBAR} ${total}`} className="lintasan-balap" role="img" aria-label={pembalap.map((p) => `${p.nama}: ${p.langkah} dari ${GARIS_FINIS} langkah, ${p.poin} poin`).join('; ')}>
         <rect x="0" y="0" width={LEBAR} height={total} className="lb-air" />
         <DasarLaut lebar={LEBAR} tinggi={total} />
@@ -135,11 +175,23 @@ export default function GameLaut() {
   const [poin, setPoin] = useState(0);
   const [poinLawan, setPoinLawan] = useState([0, 0]);
   const [dapat, setDapat] = useState(0);
+  const [lagu, setLagu] = useState('ceria');
+  const [pakai3D, setPakai3D] = useState(true);
+  const gagal3D = () => setPakai3D(false);
 
   useEffect(() => {
-    ambilPengaturan().then((a) => setMusik(a.musikGame !== false));
+    ambilPengaturan().then((a) => {
+      setMusik(a.musikGame !== false);
+      if (LAGU[a.laguGame]) setLagu(a.laguGame);
+    });
     return () => hentikanMusik();
   }, []);
+
+  const ubahLagu = async (id) => {
+    setLagu(id);
+    if (musik) mulaiMusik(id);
+    await simpanPengaturan({ laguGame: id });
+  };
 
   useKonteksTanya(
     layar === 'main' && pilih === null
@@ -151,7 +203,7 @@ export default function GameLaut() {
   const ubahMusik = async () => {
     const baru = !musik;
     setMusik(baru);
-    if (baru && layar === 'main') mulaiMusik();
+    if (baru) mulaiMusik(lagu);
     else hentikanMusik();
     await simpanPengaturan({ musikGame: baru });
   };
@@ -168,7 +220,7 @@ export default function GameLaut() {
     setPoin(0);
     setPoinLawan([0, 0]);
     setLayar('main');
-    if (musik) mulaiMusik();
+    if (musik) mulaiMusik(lagu);
   };
 
   const jawab = (v) => {
@@ -221,7 +273,13 @@ export default function GameLaut() {
     return (
       <main className="halaman">
         <Kepala judul="🏁 Balap Laut" kanan={tombolMusik} />
+        {skin && pakai3D && (
+          <Suspense fallback={<div className="adegan-3d pratinjau" />}>
+            <Pratinjau3D id={skin} onGagal={gagal3D} />
+          </Suspense>
+        )}
         <PilihSkin pilih={gantiSkin} />
+        <PilihLagu lagu={lagu} ubah={ubahLagu} />
         <p className="kecil muted">Jawab benar: maju dan +10 poin. Benar beruntun dapat bonus poin; 3 beruntun = turbo 🚀. Bonus finis 30/20/10. Maks. 10 soal, poin terbanyak menang!</p>
         <button className="tombol utama penuh" disabled={!skin} onClick={mulai}>
           {skin ? `Mulai balapan bersama ${SKIN[skin].nama} →` : 'Pilih hewan dulu'}
@@ -281,7 +339,7 @@ export default function GameLaut() {
             ))}
           </tbody>
         </table>
-        <Lintasan pembalap={pembalap} />
+        <LintasanBalap pembalap={pembalap} pakai3D={pakai3D} gagal={gagal3D} />
         <div className="tumpuk" style={{ marginTop: 16 }}>
           <button className="tombol utama penuh" onClick={mulai}>
             Balapan lagi
@@ -305,7 +363,7 @@ export default function GameLaut() {
         </span>
         <span>{beruntun >= 2 ? `🔥 ${beruntun} benar beruntun` : `Finis: ${GARIS_FINIS} langkah`}</span>
       </div>
-      <Lintasan pembalap={pembalap} />
+      <LintasanBalap pembalap={pembalap} pakai3D={pakai3D} gagal={gagal3D} />
       <div className="kartu tumpuk" style={{ marginTop: 12 }}>
         <p className="kecil muted" style={{ margin: 0 }}>
           Positif = naik ⬆️, negatif = turun ⬇️. Hitung posisi barunya:

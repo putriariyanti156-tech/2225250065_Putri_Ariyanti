@@ -228,11 +228,13 @@ try {
   await page.evaluate(() => (location.hash = '#/game'));
   await tunggu('Pilih hewan laut jagoanmu');
   await klik('Penyu');
+  await new Promise((r) => setTimeout(r, 2500));
   await foto('11a-game-pilih-skin');
   await klik('Mulai balapan bersama Penyu');
   await tunggu('Soal 1/10');
   await page.$eval('.grid-pilihan button', (b) => b.click());
   await tunggu('Soal berikutnya');
+  await new Promise((r) => setTimeout(r, 2000));
   await foto('11b-game-main');
   await klik('Soal berikutnya');
   await tunggu('Soal 2/10');

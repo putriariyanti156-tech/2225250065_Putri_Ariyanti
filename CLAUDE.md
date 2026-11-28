@@ -88,11 +88,13 @@ jupyter lab
 
 ### Prinsip Cognitive Load (jangan dilanggar)
 
+> **Penyesuaian CLT (disetujui pemilik proyek, 28 Nov 2026):** aplikasi kini bertampilan 3D dan memiliki unsur permainan. Prinsip di bawah tetap dipegang untuk **isi** materi (satu ide per kartu, tanpa auto-advance, penjelasan dekat visual, petunjuk berjenjang), sedangkan **gaya tampilan** boleh 3D: kartu/tombol/pilihan bertepi tebal dengan bayangan dan efek tekan (`styles.css` bagian "Tampilan 3D seluruh aplikasi"), serta adegan 3D sungguhan (three.js) di Balap Laut. Tes (pretest/posttest) tetap tanpa musik, suara, dan animasi tambahan.
+
 - **Satu ide per kartu**, teks kartu ±40 kata maksimum, tanpa scroll di layar 360×640.
 - **Tidak ada auto-play/auto-advance.** Semua langkah maju lewat tombol siswa.
 - **Tidak ada elemen dekoratif** (animasi, ilustrasi, suara) yang tidak menjelaskan materi.
   - Pengecualian yang disetujui pemilik proyek (Nov 2026), semuanya hanya sebagai **umpan balik** setelah siswa bertindak: bunyi benar/salah (`lib/suara.js`, bisa dimatikan di Pengaturan, **tidak** dipakai di tes), reaksi teman belajar Bima/Sari (`components/TemanBelajar.jsx`, dipilih siswa di `lib/tokoh.js`; sekali gerak, tidak berulang), animasi bermakna di `styles.css`, dan kalimat penyemangat saat jawaban salah (`lib/semangat.js`, prop `semangat` pada `Umpan`; jangan untuk pesan galat/tes). Hiasan murni hanya ada di tampilan opsional "Laut" (`data-tampilan="laut"`, dipilih siswa di Pengaturan; bawaan tetap "Biasa", hiasannya statis). Semua gerak mengikuti `prefers-reduced-motion`.
-  - **Game Laut / Balap Laut** (`/game`, `pages/GameLaut.jsx`, `lib/gameLaut.js`, disetujui pemilik proyek 28 Nov 2026): menu terpisah di Beranda, **di luar** modul dan tes. Siswa memilih skin hewan laut (`lib/skin.js`, `components/HewanLaut.jsx`, disimpan di pengaturan perangkat), lalu balapan melawan 2 hewan lain: jawaban benar maju 1 langkah, 3 benar beruntun turbo 2 langkah, bergiliran per soal tanpa batas waktu. **Pemenang = total poin** (`hasilAkhir`): benar +10, bonus beruntun +5 per jawaban beruntun (maks. +15), lawan +10 tiap maju, bonus finis 30/20/10 menurut posisi lintasan. Latar laut beranimasi (hewan berenang, rumput laut bergoyang, gelembung, sinar) hanya di halaman ini dan dimatikan oleh `prefers-reduced-motion`. Soal & jawaban dari mesin matematika. Musik ceria (`lib/musik.js`, Web Audio tanpa berkas) **hanya** di halaman ini, bisa dimatikan (`musikGame`), tidak pernah di modul/tes.
+  - **Game Laut / Balap Laut** (`/game`, `pages/GameLaut.jsx`, `lib/gameLaut.js`, disetujui pemilik proyek 28 Nov 2026): menu terpisah di Beranda, **di luar** modul dan tes. Siswa memilih skin hewan laut (`lib/skin.js`, `components/HewanLaut.jsx`, disimpan di pengaturan perangkat), lalu balapan melawan 2 hewan lain: jawaban benar maju 1 langkah, 3 benar beruntun turbo 2 langkah, bergiliran per soal tanpa batas waktu. **Pemenang = total poin** (`hasilAkhir`): benar +10, bonus beruntun +5 per jawaban beruntun (maks. +15), lawan +10 tiap maju, bonus finis 30/20/10 menurut posisi lintasan. Latar laut beranimasi (hewan berenang, rumput laut bergoyang, gelembung, sinar) hanya di halaman ini dan dimatikan oleh `prefers-reduced-motion`. Soal & jawaban dari mesin matematika. Musik (`lib/musik.js`, Web Audio tanpa berkas) dengan 4 pilihan lagu (Ceria, Petualangan, Santai, Pantai; disimpan di `laguGame`) **hanya** di halaman ini, bisa dimatikan (`musikGame`), tidak pernah di modul/tes.
 - Penjelasan diletakkan **dekat** dengan ekspresi/visual yang dijelaskan (hindari *split attention*).
 - Kunci jawaban tidak ditampilkan sebelum siswa mencoba minimal sekali; petunjuk berjenjang dulu.
 - Gamifikasi minimal: progres & bintang saja, tanpa papan peringkat.
@@ -133,6 +135,7 @@ jupyter lab
 ### Kinerja
 
 - Target HP Android RAM 2 GB. Hindari pustaka berat. Visual pakai SVG.
+  - Pengecualian: **three.js** (`components/Adegan3D.jsx`, `lib/hewan3d.js`) hanya untuk Balap Laut, dimuat terpisah (`React.lazy`, ±126 KB gzip) saat game dibuka, render daya rendah, berhenti saat tab tersembunyi, dan kembali ke lintasan SVG 2D bila WebGL tidak tersedia.
 - Semua aset (font, ikon) dibundel lokal agar bekerja offline.
 
 ## Konvensi Kode

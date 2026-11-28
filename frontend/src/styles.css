@@ -1472,3 +1472,93 @@ label {
 }
 .skor-balap li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
 .skor-balap li.pemain { border-color: var(--primary); background: var(--primary-soft); }
+
+/* ---------- Adegan 3D Balap Laut ---------- */
+.adegan-3d {
+  width: 100%;
+  height: 270px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--laut-dalam);
+  box-shadow: 0 8px 20px rgba(12, 74, 110, 0.35);
+}
+.adegan-3d.pratinjau {
+  height: 170px;
+  margin-bottom: 12px;
+  background: var(--laut-langit);
+}
+.adegan-3d canvas {
+  display: block;
+}
+.pilih-lagu {
+  margin: 12px 0;
+  display: grid;
+  gap: 6px;
+}
+
+/* ---------- Tampilan 3D seluruh aplikasi (disetujui pemilik proyek, 28 Nov 2026) ----------
+   Kedalaman dibuat dengan bayangan berlapis, sisi tebal, dan efek tekan.
+   Warna tetap dari token; gerak mengikuti prefers-reduced-motion. */
+:root {
+  --sisi-3d: color-mix(in srgb, var(--border) 70%, #000000 30%);
+  --sisi-utama-3d: color-mix(in srgb, var(--primary) 65%, #000000 35%);
+  --kilau-3d: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 55%);
+  --bayang-kartu-3d: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 4px 0 var(--sisi-3d), 0 10px 20px rgba(31, 35, 40, 0.12);
+}
+.kartu {
+  box-shadow: var(--bayang-kartu-3d);
+  background-image: var(--kilau-3d);
+}
+.kartu-modul,
+.ubin-tema {
+  transform: perspective(700px) rotateX(0deg);
+}
+.kartu-modul:hover,
+.ubin-tema:hover {
+  transform: perspective(700px) rotateX(6deg) translateY(-3px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 7px 0 var(--sisi-3d), 0 16px 26px rgba(31, 35, 40, 0.18);
+}
+.nomor-modul {
+  background-image: var(--kilau-3d);
+  box-shadow: 0 3px 0 var(--sisi-3d), 0 6px 10px rgba(31, 35, 40, 0.15);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.tombol {
+  background-image: var(--kilau-3d);
+  box-shadow: 0 4px 0 var(--sisi-utama-3d), 0 8px 14px rgba(31, 35, 40, 0.15);
+}
+.tombol.tipis {
+  box-shadow: 0 4px 0 var(--sisi-3d), 0 8px 14px rgba(31, 35, 40, 0.1);
+}
+.tombol:not(:disabled):active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--sisi-utama-3d), 0 3px 6px rgba(31, 35, 40, 0.15);
+}
+.tombol.tipis:not(:disabled):active {
+  box-shadow: 0 1px 0 var(--sisi-3d), 0 3px 6px rgba(31, 35, 40, 0.1);
+}
+.pilihan,
+.chip,
+.pilih-skin {
+  background-image: var(--kilau-3d);
+  box-shadow: 0 3px 0 var(--sisi-3d), 0 6px 12px rgba(31, 35, 40, 0.1);
+}
+.pilihan:not(:disabled):active,
+.chip:not(:disabled):active,
+.pilih-skin:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--sisi-3d), 0 2px 4px rgba(31, 35, 40, 0.1);
+}
+.umpan,
+.pemandu {
+  box-shadow: 0 3px 0 var(--sisi-3d), 0 8px 16px rgba(31, 35, 40, 0.1);
+}
+.kepala h1 {
+  text-shadow: 0 2px 0 rgba(31, 35, 40, 0.12);
+}
+@media (prefers-reduced-motion: reduce) {
+  .kartu-modul:hover,
+  .ubin-tema:hover {
+    transform: none;
+  }
+}

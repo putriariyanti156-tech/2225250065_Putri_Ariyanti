@@ -95,3 +95,17 @@ describe('batas 10 soal', () => {
     for (const m of MODUL) expect(m.latihan.length, m.id).toBeLessThanOrEqual(MAKS_SOAL);
   });
 });
+
+import { LAGU } from '../src/lib/musik.js';
+
+describe('pilihan musik Game Laut', () => {
+  it('ada 4 lagu dengan pola birama yang lengkap', () => {
+    expect(Object.keys(LAGU)).toEqual(['ceria', 'petualangan', 'santai', 'pantai']);
+    for (const l of Object.values(LAGU)) {
+      expect(l.bas).toHaveLength(4);
+      expect(l.akor.every((a) => a.length === 4)).toBe(true);
+      expect(l.melodi.every((m) => m.length === 8)).toBe(true);
+      expect(l.ketukan).toBeGreaterThan(0.15);
+    }
+  });
+});

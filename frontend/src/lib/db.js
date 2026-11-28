@@ -73,6 +73,7 @@ const PENGATURAN_AWAL = {
   tampilan: 'biasa',
   skin: '',
   musikGame: true,
+  laguGame: 'ceria',
 };
 
 export async function ambilPengaturan() {
