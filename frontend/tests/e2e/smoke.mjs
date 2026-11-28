@@ -230,10 +230,14 @@ try {
   await klik('Penyu');
   await new Promise((r) => setTimeout(r, 2500));
   await foto('11a-game-pilih-skin');
-  for (const [nama, berkas] of [['Anjing Laut', 'anjing'], ['Cumi-cumi', 'cumi'], ['Udang', 'udang']]) {
+  // Pratinjau 3D tiap skin (dua sudut karena modelnya berputar).
+  for (const nama of ['Gurita', 'Penyu', 'Ikan Badut', 'Lumba-lumba', 'Kepiting', 'Paus', 'Anjing Laut', 'Cumi-cumi', 'Udang']) {
     await klik(nama, { sel: '.pilih-skin' });
-    await new Promise((r) => setTimeout(r, 1800));
-    await foto(`11z-skin-${berkas}`);
+    for (const sudut of [1, 2]) {
+      await new Promise((r) => setTimeout(r, sudut === 1 ? 1500 : 2200));
+      const el = await page.$('.adegan-3d');
+      if (el) await el.screenshot({ path: path.join(OUT, `11z-skin-${nama.replace(/\W+/g, '')}-${sudut}.png`) });
+    }
   }
   await klik('Penyu', { sel: '.pilih-skin' });
   await new Promise((r) => setTimeout(r, 800));

@@ -479,9 +479,10 @@ export function Balap3D({ pembalap, finis, onGagal }) {
         const target = xLangkah(p.langkah);
         const jarak = target - g.position.x;
         g.position.x = gerak ? g.position.x + jarak * Math.min(1, dt * 3) : target;
-        g.position.y = -0.35 + (gerak ? Math.sin(w * 2.2 + i) * 0.12 : 0);
-        g.rotation.z = gerak ? Math.sin(w * 2.2 + i) * 0.08 : 0;
-        if (gerak) g.userData.gerak?.(w + i);
+        const laju = Math.min(1, Math.abs(jarak) * 1.5);
+        g.position.y = -0.35 + (gerak ? Math.sin(w * 2.2 + i) * 0.12 + laju * 0.25 : 0);
+        g.rotation.z = gerak ? Math.sin(w * 2.2 + i) * 0.06 - laju * 0.12 : 0;
+        if (gerak) g.userData.gerak?.(w + i, laju);
         if (g.userData.cincin) g.userData.cincin.position.x = g.position.x;
         // Jejak gelembung saat pemain melaju.
         if (gerak && p.pemain && jarak > 0.05 && Math.random() < 0.6) {
