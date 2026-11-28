@@ -4,7 +4,7 @@ import { Lembar, Pemandu, Umpan } from './ui.jsx';
 import TemanBelajar from './TemanBelajar.jsx';
 import { DEMO } from '../lib/mode.js';
 import { ambilProfil } from '../lib/db.js';
-import { adaDataPribadi, aturPanelTanya, kirimTanya, periksaHitungan, tanpaTanya, useKonteksAktif, usePanelTanya } from '../lib/tanya.js';
+import { adaDataPribadi, useKunciAi, aturPanelTanya, kirimTanya, periksaHitungan, tanpaTanya, useKonteksAktif, usePanelTanya } from '../lib/tanya.js';
 import { useTokoh } from '../lib/tokoh.js';
 import { PERTANYAAN_RMT } from '../lib/rmt.js';
 
@@ -70,7 +70,8 @@ export default function PanelTanya() {
     }
   };
 
-  const tersedia = !DEMO && bergabung;
+  const kunciAi = useKunciAi();
+  const tersedia = !!kunciAi || (!DEMO && bergabung);
 
   return (
     <Lembar terbuka={terbuka} tutup={tutup} judul={`💬 Tanya ${nama}`}>
@@ -82,9 +83,9 @@ export default function PanelTanya() {
         {!tersedia && (
           <Umpan jenis="info" judul="Tanya AI belum bisa dipakai di sini">
             {DEMO
-              ? 'Versi ini tidak tersambung ke server. Tanya AI ada di Bilabul yang dibuka dari server sekolah/guru.'
-              : 'Tanya AI butuh internet dan kamu harus bergabung ke kelas dulu.'}
-            {!DEMO && (
+              ? 'Tempel kunci DeepSeek di Pengaturan untuk menyalakan Tanya AI di perangkat ini.'
+              : 'Bergabung ke kelas, atau tempel kunci DeepSeek di Pengaturan.'}
+            {(
               <div style={{ marginTop: 8 }}>
                 <button
                   className="tombol tipis"
@@ -93,7 +94,7 @@ export default function PanelTanya() {
                     nav('/pengaturan');
                   }}
                 >
-                  Buka Pengaturan → Kelas
+                  Buka Pengaturan
                 </button>
               </div>
             )}

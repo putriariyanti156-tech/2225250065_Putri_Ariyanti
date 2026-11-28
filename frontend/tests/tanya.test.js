@@ -29,3 +29,27 @@ describe('Tanya AI: privasi', () => {
     expect(adaDataPribadi('berapa 5 − 8?')).toBe(false);
   });
 });
+
+describe('Tanya AI dengan kunci di perangkat', () => {
+  it('memanggil DeepSeek langsung, menyamarkan data pribadi, dan memakai prompt RMT', async () => {
+    const simpanan = {};
+    globalThis.localStorage = { getItem: (k) => simpanan[k] ?? null, setItem: (k, v) => (simpanan[k] = v), removeItem: (k) => delete simpanan[k] };
+    const { aturKunciAi, kirimTanya } = await import('../src/lib/tanya.js');
+    let dikirim;
+    globalThis.fetch = async (url, opsi) => {
+      dikirim = { url, opsi, body: JSON.parse(opsi.body) };
+      return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: '**Kamu** sedang membandingkan.' } }] }) };
+    };
+    aturKunciAi(' sk-uji123 ');
+    const jawab = await kirimTanya('email aku a@b.com', 'Lab', []);
+    expect(jawab).toBe('Kamu sedang membandingkan.');
+    expect(dikirim.url).toBe('https://api.deepseek.com/chat/completions');
+    expect(dikirim.opsi.headers.Authorization).toBe('Bearer sk-uji123');
+    expect(dikirim.body.messages[0].content).toContain('Rigorous Mathematical Thinking');
+    expect(dikirim.body.messages.at(-1).content).toContain('[email]');
+    globalThis.fetch = async () => ({ ok: false, status: 401 });
+    await expect(kirimTanya('halo', '', [])).rejects.toThrow('tidak valid');
+    aturKunciAi('');
+    delete globalThis.localStorage;
+  });
+});

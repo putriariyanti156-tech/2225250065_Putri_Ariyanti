@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ambilPengaturan, simpanPengaturan, simpanProfil, hapusSemuaData } from '../lib/db.js';
 import { bunyikan } from '../lib/suara.js';
+import KunciAi from '../components/KunciAi.jsx';
 import PilihTeman from '../components/PilihTeman.jsx';
 import { jumlahMenunggu, sinkronkan } from '../lib/sinkron.js';
 import { panggil } from '../lib/api.js';
@@ -185,6 +186,8 @@ export default function Pengaturan() {
           </details>
         </section>
         )}
+
+        <KunciAi />
 
         <section className="kartu tumpuk">
           <h2>Penelitian</h2>

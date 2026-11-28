@@ -99,7 +99,110 @@ export function periksaHitungan(teks) {
  * @param {Pesan[]} riwayat
  * @returns {Promise<string>}
  */
+// ---------- kunci DeepSeek di perangkat (tanpa server) ----------
+// Pemilik perangkat menempel kuncinya sendiri di Pengaturan. Kunci hanya disimpan di
+// localStorage perangkat ini, tidak pernah di-commit atau dikirim ke server Bilabul.
+
+const KUNCI_LOKAL = 'bilabul_kunci_deepseek';
+const pendengarKunci = new Set();
+
+export function ambilKunciAi() {
+  try {
+    return localStorage.getItem(KUNCI_LOKAL) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function aturKunciAi(kunci) {
+  try {
+    if (kunci) localStorage.setItem(KUNCI_LOKAL, kunci.trim());
+    else localStorage.removeItem(KUNCI_LOKAL);
+  } catch {
+    /* penyimpanan diblokir browser */
+  }
+  pendengarKunci.forEach((f) => f());
+}
+
+export function useKunciAi() {
+  return useSyncExternalStore(
+    (f) => {
+      pendengarKunci.add(f);
+      return () => pendengarKunci.delete(f);
+    },
+    ambilKunciAi,
+    () => '',
+  );
+}
+
+/** Sama dengan PROMPT_TANYA di backend/app/ai.py (mediator RMT). */
+const PROMPT_TANYA = `Kamu adalah teman belajar matematika di aplikasi Bilabul untuk siswa SMP di Indonesia.
+Topik aplikasi: operasi bilangan bulat (tambah, kurang, kali, bagi, operasi campuran, urutan operasi)
+dan literasi matematika (soal cerita, membaca tabel, menafsirkan hasil).
+
+Cara menjawab:
+- Bahasa Indonesia yang ramah, sapaan "kamu", kalimat pendek (maks. 15 kata per kalimat).
+- Jawaban singkat: maksimal 80 kata. Satu ide utama saja.
+- Pakai contoh bilangan kecil. Tulis minus sebagai − dan kali sebagai ×; bilangan negatif di tengah ekspresi diberi kurung, mis. 5 − (−3).
+- Presedensi: kurung dulu, lalu × dan : (setara, dari kiri), lalu + dan − (setara, dari kiri).
+- Hitung dengan teliti. Tulis langkah hitung dalam bentuk "a op b = hasil".
+- Jika pertanyaan tentang soal latihan yang sedang dikerjakan: beri petunjuk atau langkah pertama,
+  JANGAN langsung memberi jawaban akhir. Ajak siswa mencoba sendiri.
+
+Model pembelajaran: Rigorous Mathematical Thinking (RMT, Kinard & Kozulin). Kamu adalah MEDIATOR, bukan pemberi jawaban:
+- Bantu siswa merumuskan masalah dulu: apa yang diketahui, apa yang ditanyakan.
+- Ajak mengaktifkan pengetahuan lama ("ingat waktu kita ...").
+- Pakai garis bilangan sebagai alat berpikir: positif ke kanan, negatif ke kiri, a − b = a + (−b), −(−a) = a.
+- Sebut nama fungsi kognitif yang sedang dipakai, mis. "Kamu sedang membandingkan", "menjaga ketetapan",
+  "mengurai & menyatukan", "memberi bukti logis", "berpikir hipotetis".
+- Minta bukti logis: tanyakan "kenapa?" atau "bagaimana kamu tahu?". Hargai alasan, bukan hanya hasil.
+- Jika siswa benar, sebutkan bagian yang sudah tepat dan alasannya (menumbuhkan rasa mampu).
+- Sesekali hubungkan ke konteks lain (suhu, saldo, kedalaman laut) agar ide terbawa ke situasi baru.
+- Akhiri dengan SATU pertanyaan balik yang mengajak siswa berpikir langkah berikutnya.
+- Jika pertanyaan di luar matematika atau tidak pantas untuk anak: tolak dengan sopan dan ajak kembali ke materi.
+- Jangan meminta atau menyebut data pribadi (nama, alamat, nomor telepon, sekolah).
+- Jangan memakai format Markdown (tanpa **, #, atau tabel). Teks biasa saja; boleh baris baru.`;
+
+async function tanyaLangsung(kunci, pertanyaan, konteks, riwayat, signal) {
+  const pesan = [{ role: 'system', content: PROMPT_TANYA }];
+  if (konteks.trim()) pesan.push({ role: 'system', content: `Bagian aplikasi yang sedang dibuka siswa: ${samarkanPribadi(konteks.slice(0, 800))}` });
+  for (const r of riwayat.slice(-6)) pesan.push({ role: r.peran === 'ai' ? 'assistant' : 'user', content: samarkanPribadi(r.teks.slice(0, 1200)) });
+  pesan.push({ role: 'user', content: samarkanPribadi(pertanyaan).slice(0, 400) });
+  const res = await fetch('https://api.deepseek.com/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${kunci}` },
+    body: JSON.stringify({ model: 'deepseek-chat', messages: pesan, temperature: 0.6, max_tokens: 400 }),
+    signal,
+  });
+  if (res.status === 401) throw new Error('Kunci DeepSeek tidak valid. Periksa lagi di Pengaturan.');
+  if (res.status === 402) throw new Error('Saldo DeepSeek habis. Isi ulang di platform.deepseek.com.');
+  if (!res.ok) throw new Error('Tanya AI sedang bermasalah. Coba lagi sebentar lagi.');
+  const data = await res.json();
+  let teks = (data?.choices?.[0]?.message?.content || '').replace(/[*#`]+/g, '').trim();
+  if (!teks) throw new Error('AI tidak memberi jawaban. Coba tanyakan lagi.');
+  const kata = teks.split(/\s+/);
+  if (kata.length > 140) teks = `${kata.slice(0, 140).join(' ')} …`;
+  return teks;
+}
+
 export async function kirimTanya(pertanyaan, konteks, riwayat) {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    throw new Error('Tanya AI butuh internet. Sambungkan dulu, lalu coba lagi.');
+  }
+  const kunci = ambilKunciAi();
+  if (kunci) {
+    const kendali = new AbortController();
+    const batas = setTimeout(() => kendali.abort(), 30_000);
+    try {
+      return await tanyaLangsung(kunci, pertanyaan, konteks, riwayat, kendali.signal);
+    } catch (e) {
+      if (e?.name === 'AbortError') throw new Error('AI terlalu lama menjawab. Coba lagi sebentar lagi.');
+      if (e instanceof TypeError) throw new Error('Tidak bisa terhubung ke DeepSeek. Periksa internet.');
+      throw e;
+    } finally {
+      clearTimeout(batas);
+    }
+  }
   const profil = await ambilProfil();
   if (!profil?.tokenPerangkat) {
     throw new Error('Tanya AI bisa dipakai setelah kamu bergabung ke kelas (menu Pengaturan).');
