@@ -93,6 +93,46 @@ const GAMBAR = {
       <Senyum x={32} y={42} l={8} />
     </g>
   ),
+  anjingLaut: (
+    <g className="hl-anjing">
+      <path d="M6 46 l-4 -8 l8 2 z" className="hl-badan" />
+      <path d="M6 44 q2 -18 24 -20 q16 -2 22 6 q6 8 2 16 q-4 8 -24 8 q-18 0 -24 -10 z" className="hl-badan" />
+      <ellipse cx="30" cy="44" rx="14" ry="5" className="hl-perut" />
+      <path d="M26 50 q-4 8 -10 8 q4 -6 2 -10 z" className="hl-badan" />
+      <circle cx="46" cy="30" r="12" className="hl-badan" />
+      <ellipse cx="54" cy="34" rx="5" ry="4" className="hl-perut" />
+      <ellipse cx="57" cy="32" rx="2.2" ry="1.6" className="hl-hitam" />
+      <path d="M54 36 l8 -1 M54 37 l8 2 M54 35 l7 -3" className="hl-kumis" />
+      <Mata x={44} y={27} r={3.4} />
+    </g>
+  ),
+  cumi: (
+    <g className="hl-cumi">
+      {[18, 24, 30, 36, 42, 48].map((x, i) => (
+        <path key={x} d={`M${x} 40 q${i % 2 ? 3 : -3} 9 0 ${i === 1 || i === 4 ? 22 : 16}`} className="hl-tentakel" />
+      ))}
+      <path d="M32 2 l14 10 l-4 4 l2 22 h-24 l2 -22 l-4 -4 z" className="hl-badan" />
+      <path d="M20 12 l-8 10 l10 -2 z M44 12 l8 10 l-10 -2 z" className="hl-badan" />
+      <circle cx="28" cy="18" r="1.6" className="hl-bintik" />
+      <circle cx="36" cy="14" r="1.4" className="hl-bintik" />
+      <circle cx="33" cy="24" r="1.6" className="hl-bintik" />
+      <Mata x={26} y={33} r={3.6} />
+      <Mata x={38} y={33} r={3.6} />
+      <Senyum x={32} y={39} l={6} />
+    </g>
+  ),
+  udang: (
+    <g className="hl-udang">
+      <path d="M10 44 l-8 -6 l2 10 l-2 10 l8 -6 z" className="hl-badan" />
+      <path d="M10 44 q2 -20 22 -22 q18 -2 24 10 q2 8 -6 10 q-8 2 -10 -4 q-4 -6 -12 0 q-6 6 -10 10 q-6 6 -8 -4 z" className="hl-badan" />
+      <path d="M22 26 q-3 9 -1 18 M30 23 q-2 9 1 17 M38 23 q0 8 3 14" className="hl-ruas" />
+      <path d="M48 26 q10 -14 14 -20 M50 28 q8 -6 14 -6" className="hl-sungut" />
+      {[30, 36, 42].map((x) => (
+        <path key={x} d={`M${x} 40 l-2 8`} className="hl-sungut" />
+      ))}
+      <Mata x={49} y={30} r={3.2} />
+    </g>
+  ),
   paus: (
     <g className="hl-paus">
       <path d="M30 14 q-4 -8 -8 -10 M30 14 q4 -8 8 -10" className="hl-semburan" />

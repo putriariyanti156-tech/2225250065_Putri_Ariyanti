@@ -230,6 +230,13 @@ try {
   await klik('Penyu');
   await new Promise((r) => setTimeout(r, 2500));
   await foto('11a-game-pilih-skin');
+  for (const [nama, berkas] of [['Anjing Laut', 'anjing'], ['Cumi-cumi', 'cumi'], ['Udang', 'udang']]) {
+    await klik(nama, { sel: '.pilih-skin' });
+    await new Promise((r) => setTimeout(r, 1800));
+    await foto(`11z-skin-${berkas}`);
+  }
+  await klik('Penyu', { sel: '.pilih-skin' });
+  await new Promise((r) => setTimeout(r, 800));
   await klik('Mulai balapan bersama Penyu');
   await tunggu('Bersiap');
   await new Promise((r) => setTimeout(r, 1200));

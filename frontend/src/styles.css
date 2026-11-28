@@ -52,6 +52,12 @@
   --hewan-kepiting: #ef4444;
   --hewan-paus: #3b82f6;
   --hewan-paus-perut: #bfdbfe;
+  --hewan-anjing-laut: #94a3b8;
+  --hewan-anjing-laut-perut: #e2e8f0;
+  --hewan-cumi: #e879f9;
+  --hewan-cumi-gelap: #c026d3;
+  --hewan-udang: #fb7185;
+  --hewan-udang-garis: #fecdd3;
   --hewan-garis: #1f2937;
   --hewan-putih: #ffffff;
   --game-pasir: #fde68a;
@@ -1605,3 +1611,14 @@ label {
 @media (prefers-reduced-motion: reduce) {
   .hitung-mundur span { animation: none; }
 }
+
+/* Skin tambahan: anjing laut, cumi-cumi, udang */
+.hl-anjing .hl-badan { fill: var(--hewan-anjing-laut); }
+.hl-anjing .hl-perut { fill: var(--hewan-anjing-laut-perut); }
+.hl-anjing .hl-kumis { fill: none; stroke: var(--hewan-garis); stroke-width: 1.2; stroke-linecap: round; }
+.hl-cumi .hl-badan { fill: var(--hewan-cumi); }
+.hl-cumi .hl-tentakel { fill: none; stroke: var(--hewan-cumi-gelap); stroke-width: 4; stroke-linecap: round; }
+.hl-cumi .hl-bintik { fill: var(--hewan-cumi-gelap); opacity: 0.5; }
+.hl-udang .hl-badan { fill: var(--hewan-udang); }
+.hl-udang .hl-ruas { fill: none; stroke: var(--hewan-udang-garis); stroke-width: 2; }
+.hl-udang .hl-sungut { fill: none; stroke: var(--hewan-udang); stroke-width: 1.6; stroke-linecap: round; }

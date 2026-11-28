@@ -34,7 +34,7 @@ describe('Game Laut', () => {
   it('bintang dan daftar skin', () => {
     expect(JUMLAH_RONDE).toBe(10);
     expect([bintangGame(10), bintangGame(6), bintangGame(2)]).toEqual([3, 2, 1]);
-    expect(Object.keys(SKIN)).toHaveLength(6);
+    expect(Object.keys(SKIN)).toHaveLength(9);
   });
 });
 

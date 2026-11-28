@@ -5,7 +5,7 @@
 import { useSyncExternalStore } from 'react';
 import { simpanPengaturan } from './db.js';
 
-/** @typedef {'gurita'|'penyu'|'badut'|'lumba'|'kepiting'|'paus'} IdSkin */
+/** @typedef {'gurita'|'penyu'|'badut'|'lumba'|'kepiting'|'paus'|'anjingLaut'|'cumi'|'udang'} IdSkin */
 
 /** @type {Record<IdSkin, {nama:string}>} */
 export const SKIN = {
@@ -15,6 +15,9 @@ export const SKIN = {
   lumba: { nama: 'Lumba-lumba' },
   kepiting: { nama: 'Kepiting' },
   paus: { nama: 'Paus' },
+  anjingLaut: { nama: 'Anjing Laut' },
+  cumi: { nama: 'Cumi-cumi' },
+  udang: { nama: 'Udang' },
 };
 
 /** @type {IdSkin|''} */

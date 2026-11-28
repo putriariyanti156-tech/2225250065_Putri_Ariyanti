@@ -145,6 +145,115 @@ const BUAT = {
     mata(g, 0.4, 0.55, 0.15, 0.09);
     g.userData.gerak = (w) => capit.forEach((c, i) => (c.position.y = 0.35 + Math.sin(w * 4 + i * 2) * 0.08));
   },
+  anjingLaut(g) {
+    const abu = bahan('--hewan-anjing-laut', { roughness: 0.35 });
+    const perut = bahan('--hewan-anjing-laut-perut');
+    const hitam = bahan('--hewan-garis', { roughness: 0.2 });
+    const badan = new THREE.Mesh(new THREE.CapsuleGeometry(0.38, 0.9, 8, 16), abu);
+    badan.rotation.z = Math.PI / 2;
+    badan.castShadow = true;
+    g.add(badan);
+    const bawah = bola(0.34, perut, 1.5, 0.5, 0.9);
+    bawah.position.y = -0.2;
+    g.add(bawah);
+    const kepala = bola(0.36, abu);
+    kepala.position.set(0.78, 0.22, 0);
+    g.add(kepala);
+    const moncong = bola(0.16, perut, 1.2, 0.85, 1);
+    moncong.position.set(1.08, 0.14, 0);
+    const hidung = bola(0.06, hitam);
+    hidung.position.set(1.25, 0.2, 0);
+    g.add(moncong, hidung);
+    for (const z of [0.08, -0.08]) for (const dy of [0.02, -0.04]) {
+      const kumis = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.35, 4), hitam);
+      kumis.rotation.z = Math.PI / 2;
+      kumis.rotation.y = z * 3;
+      kumis.position.set(1.32, 0.12 + dy, z * 1.6);
+      g.add(kumis);
+    }
+    mata(g, 0.98, 0.32, 0.17, 0.08);
+    const sirip = [];
+    for (const z of [0.38, -0.38]) {
+      const s = bola(0.2, abu, 1.4, 0.25, 0.6);
+      s.position.set(0.35, -0.3, z);
+      g.add(s);
+      sirip.push(s);
+    }
+    const ekor = bola(0.22, abu, 0.5, 0.18, 1.3);
+    ekor.position.set(-0.85, -0.05, 0);
+    g.add(ekor);
+    g.userData.gerak = (w) => {
+      ekor.rotation.z = Math.sin(w * 4) * 0.3;
+      sirip.forEach((s, i) => (s.rotation.x = Math.sin(w * 4 + i * Math.PI) * 0.4));
+    };
+  },
+  cumi(g) {
+    const ungu = bahan('--hewan-cumi', { roughness: 0.3, transparent: true, opacity: 0.95 });
+    const gelap = bahan('--hewan-cumi-gelap');
+    // Mantel meruncing ke depan (+X), cumi berenang mantel lebih dulu.
+    const mantel = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.1, 16), ungu);
+    mantel.rotation.z = -Math.PI / 2;
+    mantel.position.x = 0.35;
+    mantel.castShadow = true;
+    g.add(mantel);
+    for (const z of [0.3, -0.3]) {
+      const sirip = bola(0.22, ungu, 0.9, 0.12, 0.9);
+      sirip.position.set(0.7, 0, z);
+      g.add(sirip);
+    }
+    const kepala = bola(0.3, ungu, 0.9, 0.9, 0.9);
+    kepala.position.x = -0.25;
+    g.add(kepala);
+    mata(g, -0.12, 0.12, 0.24, 0.1);
+    const tentakel = [];
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const panjang = i % 4 === 1 ? 0.9 : 0.6;
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.02, panjang, 6), gelap);
+      t.rotation.z = Math.PI / 2;
+      t.position.set(-0.5 - panjang / 2, Math.sin(a) * 0.14, Math.cos(a) * 0.14);
+      g.add(t);
+      tentakel.push({ t, dasarY: t.position.y, fase: i });
+    }
+    g.userData.gerak = (w) => tentakel.forEach((x) => (x.t.position.y = x.dasarY + Math.sin(w * 5 + x.fase) * 0.05));
+  },
+  udang(g) {
+    const pink = bahan('--hewan-udang', { roughness: 0.4 });
+    const garis = bahan('--hewan-udang-garis');
+    // Ruas tubuh melengkung dari kepala (+X) ke ekor.
+    const ruas = [];
+    for (let i = 0; i < 6; i++) {
+      const r = 0.3 - i * 0.035;
+      const a = (i / 6) * 1.3;
+      const s = bola(r, i % 2 ? garis : pink, 1, 0.95, 0.85);
+      s.position.set(0.55 - Math.sin(a) * 0.95, Math.cos(a) * 0.35 - 0.35 + i * 0.02, 0);
+      g.add(s);
+      ruas.push(s);
+    }
+    const ekor = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.35, 3), pink);
+    ekor.position.set(-0.55, -0.45, 0);
+    ekor.rotation.z = Math.PI * 0.85;
+    ekor.scale.z = 0.4;
+    g.add(ekor);
+    const sungut = [];
+    for (const z of [0.08, -0.08]) {
+      const s = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.008, 1.1, 4), pink);
+      s.position.set(1.05, 0.45, z);
+      s.rotation.z = -0.9;
+      g.add(s);
+      sungut.push(s);
+    }
+    for (let i = 0; i < 4; i++) {
+      const kaki = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.015, 0.25, 4), pink);
+      kaki.position.set(0.45 - i * 0.2, -0.3, 0);
+      g.add(kaki);
+    }
+    mata(g, 0.75, 0.25, 0.12, 0.08);
+    g.userData.gerak = (w) => {
+      ekor.rotation.z = Math.PI * 0.85 + Math.sin(w * 6) * 0.25;
+      sungut.forEach((s, i) => (s.rotation.z = -0.9 + Math.sin(w * 3 + i) * 0.12));
+    };
+  },
   paus(g) {
     const biru = bahan('--hewan-paus', { roughness: 0.3 });
     const perut = bahan('--hewan-paus-perut');
