@@ -7,6 +7,7 @@ Panduan untuk Claude Code saat bekerja di repositori ini.
 **Bilabul** (sebelumnya "BULAT") adalah aplikasi pembelajaran **Operasi Bilangan Bulat** untuk siswa SMP, memakai model pembelajaran **Rigorous Mathematical Thinking (RMT)** dengan prinsip **Cognitive Load Theory (CLT)**, dan bertujuan **menumbuhkembangkan literasi matematika** (kerangka PISA 2022 & AKM Numerasi). Berjalan di web (PWA) dan Android (Capacitor), dengan backend Python untuk sinkronisasi data dan dasbor guru. Ini adalah produk penelitian pengembangan (skripsi S1 Pendidikan Matematika), jadi **kebenaran matematika dan kesesuaian dengan desain instruksional lebih penting daripada fitur tambahan**.
 
 Baca sebelum mengerjakan fitur:
+
 - [PRD.md](PRD.md): fitur, prioritas (P0/P1/P2), kriteria penerimaan
 - [docs/03-DESAIN-INSTRUKSIONAL.md](docs/03-DESAIN-INSTRUKSIONAL.md): prinsip CLT yang wajib dipatuhi
 - [docs/04-KONTEN-DAN-BANK-SOAL.md](docs/04-KONTEN-DAN-BANK-SOAL.md): materi, soal, katalog miskonsepsi
@@ -19,7 +20,7 @@ Baca sebelum mengerjakan fitur:
 ## Tech Stack
 
 | Folder | Bahasa | Teknologi |
-|--------|--------|-----------|
+| -------- | -------- | ----------- |
 | `frontend/` | **JavaScript** (ES2022, JSX), **bukan TypeScript** | React 18, Vite, CSS biasa dengan token warna di `src/styles.css`, React Router (HashRouter), Dexie (IndexedDB), vite-plugin-pwa, Vitest, puppeteer-core (uji klik di Chrome lokal) |
 | `backend/` | **Python 3.11+** | FastAPI, Uvicorn (tanpa httptools), Pydantic v2, SQLAlchemy **2.0** (bukan 2.1, karena ekstensi C diblokir Smart App Control Windows), SQLite (dev) / PostgreSQL via psycopg (produksi), PyJWT, bcrypt, openpyxl, pytest + HTTPX, Ruff |
 | `analisis/` | **Python 3.11+** | Fungsi statistik murni Python; SciPy untuk uji beda; pandas/matplotlib opsional |
@@ -78,6 +79,7 @@ jupyter lab
 ## Aturan Wajib
 
 ### Kebenaran matematika
+
 - Semua logika hitung ada di `frontend/src/lib/math/`. **Jangan** menghitung jawaban dengan `eval()` atau `new Function()`.
 - Presedensi: kurung → × dan : (setara, kiri ke kanan) → + dan − (setara, kiri ke kanan). Jangan menerapkan "kali sebelum bagi" atau "tambah sebelum kurang" secara kaku.
 - Hanya bilangan bulat. Konten yang menghasilkan pecahan atau pembagian dengan nol harus ditolak oleh validator.
@@ -85,6 +87,7 @@ jupyter lab
 - Jangan mengubah jawaban, soal, atau teks materi di `src/content/` tanpa diminta, karena konten divalidasi ahli materi.
 
 ### Prinsip Cognitive Load (jangan dilanggar)
+
 - **Satu ide per kartu**, teks kartu ±40 kata maksimum, tanpa scroll di layar 360×640.
 - **Tidak ada auto-play/auto-advance.** Semua langkah maju lewat tombol siswa.
 - **Tidak ada elemen dekoratif** (animasi, ilustrasi, suara) yang tidak menjelaskan materi.
@@ -94,6 +97,7 @@ jupyter lab
 - Gamifikasi minimal: progres & bintang saja, tanpa papan peringkat.
 
 ### Literasi matematika
+
 - Setiap butir literasi wajib memiliki `indikator` (LM1–LM4), `konteks` (personal / sosial-budaya / saintifik), dan `levelAkm`.
 - Soal literasi muncul **setelah** latihan prosedural dalam modul yang sama.
 - Stimulus tetap dapat dilihat saat siswa menjawab (panel yang bisa diciutkan), bukan di halaman terpisah.
@@ -102,6 +106,7 @@ jupyter lab
 - Jawaban uraian **tidak dinilai otomatis**: simpan teksnya untuk dinilai guru/peneliti dengan rubrik di dasbor.
 
 ### Tampilan & aksesibilitas
+
 - Gunakan token warna CSS (`var(--primary)` dst.) dari `frontend/src/styles.css` (lihat dokumen 05); jangan menulis warna hex langsung di komponen.
 - Kontras teks ≥ 4,5:1; area sentuh ≥ 44×44 px; huruf dasar ≥ 16 px.
 - Benar/salah selalu memakai ikon + teks, bukan warna saja.
@@ -111,23 +116,27 @@ jupyter lab
 - Huruf aplikasi Atkinson Hyperlegible (angka 0 bergaris, disengaja agar tidak tertukar dengan O). Pengecualian: gelembung Tanya AI (`.gelembung`) memakai huruf sistem atas permintaan pemilik proyek.
 
 ### Bahasa
+
 - Semua teks UI dalam **Bahasa Indonesia** yang ramah dan singkat (≤ 15 kata per kalimat), sapaan "kamu".
 - Istilah konsisten: "bilangan negatif", "bilangan positif", "tanda kurung", "urutan operasi".
 - Nama domain boleh Bahasa Indonesia (`garisBilangan`, `langkahPengerjaan`, `hasil_tes`); istilah teknis umum tetap Inggris (`store`, `props`, `router`, `session`).
 
 ### Privasi (pengguna anak di bawah umur)
+
 - Jangan menambahkan analitik pihak ketiga, iklan, login sosial, atau izin kamera/lokasi/kontak.
 - Jangan menyimpan nama asli siswa, baik di perangkat maupun server; identitas hanya kode siswa dalam kelas.
 - Data dikirim ke server **hanya** setelah siswa bergabung ke kelas dan menyetujui pernyataan persetujuan.
 - Rahasia (`SECRET_KEY`, `DATABASE_URL`) hanya lewat `.env`; jangan di-commit. `analisis/data/` masuk `.gitignore`.
 
 ### Kinerja
+
 - Target HP Android RAM 2 GB. Hindari pustaka berat. Visual pakai SVG.
 - Semua aset (font, ikon) dibundel lokal agar bekerja offline.
 
 ## Konvensi Kode
 
 ### JavaScript (frontend)
+
 - File komponen `.jsx`, logika `.js`. **Jangan** menambahkan TypeScript.
 - Komponen fungsional + hooks; komponen di `src/components/`, halaman di `src/pages/`.
 - Dokumentasikan bentuk data domain dengan **JSDoc** (`@typedef`, `@param`, `@returns`); aktifkan `checkJs` di `jsconfig.json`.
@@ -135,6 +144,7 @@ jupyter lab
 - ES modules (`import`/`export`), `const`/`let` (tanpa `var`), async/await.
 
 ### Python (backend & analisis)
+
 - Ikuti PEP 8; format & lint dengan **Ruff**. Gunakan *type hints* di semua fungsi.
 - Backend: router tipis, logika di `services/`; request/response selalu lewat model **Pydantic**; akses DB lewat SQLAlchemy (tanpa SQL mentah kecuali untuk ekspor yang sudah diuji).
 - Setiap perubahan skema DB disertai migrasi Alembic.
@@ -143,6 +153,7 @@ jupyter lab
 - Analisis: fungsi statistik murni (input DataFrame/list → output angka) dan diuji dengan data contoh yang hasilnya diketahui.
 
 ### Umum
+
 - Komit kecil dan deskriptif; sebutkan ID fitur PRD (mis. `feat(F06): sorot bagian aktif pada operasi campuran`, `feat(F15): endpoint ringkasan kelas`).
 
 ## Saat Ragu

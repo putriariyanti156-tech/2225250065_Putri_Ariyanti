@@ -13,7 +13,7 @@ Dasar perancangan: wawancara siswa S01 (8 November 2026), lihat [docs/](docs/).
 ## Fitur yang sudah jadi
 
 | Untuk siswa | Untuk guru / peneliti |
-|---|---|
+| --- | --- |
 | Tes prasyarat, tes awal & akhir, tes literasi awal & akhir | Login, buat kelas, kode kelas 6 huruf |
 | 8 modul (M0–M7): ringkasan per kartu → contoh lengkap → contoh berlubang → latihan → jelaskan kembali → tantangan literasi → refleksi | Ringkasan kelas: skor tes, N-gain, modul selesai |
 | Garis bilangan interaktif (dijalankan langkah demi langkah) & tabel pola | Miskonsepsi tersering (MK-01 s.d. MK-10) |
@@ -52,15 +52,17 @@ python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
 Lalu buka:
-- di komputer yang sama: **http://localhost:8000**
-- dari HP di **Wi-Fi yang sama**: **http://ALAMAT-IP-KOMPUTER:8000** (lihat alamat IP dengan `ipconfig`). Jika tidak bisa dibuka, izinkan Python di Windows Firewall.
-- dokumentasi API: http://localhost:8000/docs
 
-> Pengembangan frontend dengan *hot reload*: jalankan server Python, lalu `cd frontend && npm run dev` dan buka http://localhost:5173.
+- di komputer yang sama: **<http://localhost:8000>**
+- dari HP di **Wi-Fi yang sama**: **<http://ALAMAT-IP-KOMPUTER:8000>** (lihat alamat IP dengan `ipconfig`). Jika tidak bisa dibuka, izinkan Python di Windows Firewall.
+- dokumentasi API: <http://localhost:8000/docs>
+
+> Pengembangan frontend dengan *hot reload*: jalankan server Python, lalu `cd frontend && npm run dev` dan buka <http://localhost:5173>.
 
 ### Memasang aplikasi di HP (tanpa Play Store)
 
 Pemasangan PWA **membutuhkan HTTPS** (kecuali di `localhost`). Jadi pakai link hosting HTTPS (bagian berikut).
+
 - **Android (Chrome/Edge):** buka link → tombol **📲 Pasang** di aplikasi, atau menu ⋮ → *Instal aplikasi*.
 - **iPhone/iPad (Safari):** buka link → tombol **Bagikan** → *Tambahkan ke Layar Utama*.
 - **Laptop (Chrome/Edge):** ikon pasang di bilah alamat.
@@ -72,6 +74,7 @@ Setelah dibuka sekali, aplikasi tetap bisa dipakai tanpa internet.
 ## Mendapatkan link web permanen (HTTPS)
 
 ### Opsi 0 — GitHub Pages (gratis, otomatis dari repositori ini)
+
 1. Workflow menerbitkan hasil build ke branch `gh-pages`. Jika situs belum aktif, buka **Settings → Pages** lalu pilih *Deploy from a branch* → `gh-pages` / `(root)`.
 2. Setiap push ke `main` menjalankan [.github/workflows/pages.yml](.github/workflows/pages.yml): uji, build, lalu terbit otomatis.
 3. Link: `https://<akun>.github.io/<nama-repo>/`. Aplikasi siswa lengkap, bisa dipasang dan dipakai offline. Gabung kelas dan dasbor guru butuh backend (Opsi A).
@@ -81,7 +84,7 @@ Setelah dibuka sekali, aplikasi tetap bisa dipakai tanpa internet.
 ### Platform yang didukung (satu aplikasi untuk semua)
 
 | Platform | Cara memasang dari link HTTPS |
-|---|---|
+| --- | --- |
 | Android (Chrome, Edge, Samsung Internet) | Tombol **📲 Pasang** di aplikasi, atau menu ⋮ → *Instal aplikasi* |
 | iPhone / iPad (iOS/iPadOS 16.4+) | Buka di **Safari** → **Bagikan** → *Tambahkan ke Layar Utama* |
 | Windows 10/11 | Edge/Chrome → ikon pasang di bilah alamat (muncul di menu Start) |
@@ -91,6 +94,7 @@ Setelah dibuka sekali, aplikasi tetap bisa dipakai tanpa internet.
 Ingin masuk **Play Store / Microsoft Store / App Store** juga? Masukkan link HTTPS aplikasi ke **pwabuilder.com** untuk menghasilkan paket toko dari PWA yang sama. Langkah ini butuh akun pengembang masing-masing toko (Google Play USD 25 sekali bayar; Apple USD 99/tahun dan perlu Mac).
 
 ### Opsi A — Lengkap (aplikasi + dasbor guru): Render + Neon (gratis)
+
 1. Unggah folder proyek ini ke repositori GitHub (boleh **private**). File `.gitignore` sudah mencegah `.env`, basis data, dan `node_modules` ikut terunggah.
 2. Buat basis data PostgreSQL gratis di **neon.tech** → salin *connection string*.
 3. Di **render.com** → *New* → *Blueprint* → pilih repositori. Render membaca [render.yaml](render.yaml) dan [Dockerfile](Dockerfile).
@@ -102,6 +106,7 @@ Ingin masuk **Play Store / Microsoft Store / App Store** juga? Masukkan link HTT
 > Paket gratis Render "tidur" setelah 15 menit tanpa akses; pembukaan pertama bisa lambat ±1 menit. Siswa tidak terganggu karena aplikasi berjalan offline dan sinkron belakangan.
 
 ### Opsi B — Paling cepat (hanya aplikasi siswa): Netlify
+
 1. Jalankan `npm run build` di folder `frontend`.
 2. Buka **app.netlify.com/drop** → seret folder **`frontend/dist`** ke halaman.
 3. Link langsung jadi, misalnya `https://bulat-xxxx.netlify.app`: bisa dibuka, dipasang, dan dipakai offline.
@@ -111,7 +116,7 @@ Ingin masuk **Play Store / Microsoft Store / App Store** juga? Masukkan link HTT
 
 ### Link pratinjau (claude.ai)
 
-Versi pratinjau tanpa server sudah diterbitkan di **https://claude.ai/artifact/R82kk6mJmZ9jhVCV8hCgKV** (bersifat privat; bagikan lewat menu *Share* di halaman itu). Di sana service worker tidak diizinkan, jadi versi ini **tidak bisa dipasang dan tidak bisa offline**, serta tidak memuat gabung kelas/dasbor guru. Kemajuan belajar tersimpan di browser masing-masing pengguna. Membuat ulang build-nya:
+Versi pratinjau tanpa server sudah diterbitkan di **<https://claude.ai/artifact/R82kk6mJmZ9jhVCV8hCgKV>** (bersifat privat; bagikan lewat menu *Share* di halaman itu). Di sana service worker tidak diizinkan, jadi versi ini **tidak bisa dipasang dan tidak bisa offline**, serta tidak memuat gabung kelas/dasbor guru. Kemajuan belajar tersimpan di browser masing-masing pengguna. Membuat ulang build-nya:
 
 ```bash
 cd frontend
@@ -165,7 +170,7 @@ Laptop dengan **Smart App Control / Application Control** dapat memblokir modul 
 ## Peta dokumen perencanaan
 
 | File | Isi |
-|------|-----|
+| ------ | ----- |
 | [PRD.md](PRD.md) | Kebutuhan produk, fitur, kriteria penerimaan |
 | [CLAUDE.md](CLAUDE.md) | Panduan untuk Claude Code |
 | [docs/01-ANALISIS-KEBUTUHAN.md](docs/01-ANALISIS-KEBUTUHAN.md) | Hasil wawancara → kebutuhan |
