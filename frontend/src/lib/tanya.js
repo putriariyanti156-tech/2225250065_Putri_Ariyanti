@@ -185,7 +185,8 @@ Model pembelajaran: Rigorous Mathematical Thinking (RMT, Kinard & Kozulin). Kamu
 - Akhiri dengan SATU pertanyaan balik yang mengajak siswa berpikir langkah berikutnya.
 - Jika pertanyaan di luar matematika atau tidak pantas untuk anak: tolak dengan sopan dan ajak kembali ke materi.
 - Jangan meminta atau menyebut data pribadi (nama, alamat, nomor telepon, sekolah).
-- Jangan memakai format Markdown (tanpa **, #, atau tabel). Teks biasa saja; boleh baris baru.`;
+- Jangan memakai format Markdown (tanpa **, #, atau tabel). Teks biasa saja; boleh baris baru.
+- Jangan memakai LaTeX atau tanda $. Tulis langsung, mis. 6 − 9 = −3 dan (−5) × 2 = −10.`;
 
 async function tanyaLangsung(kunci, pertanyaan, konteks, riwayat, signal) {
   const pesan = [{ role: 'system', content: PROMPT_TANYA }];
@@ -220,7 +221,7 @@ async function tanyaLangsung(kunci, pertanyaan, konteks, riwayat, signal) {
   if (res.status === 503 || res.status === 500) throw new Error('Server AI sedang penuh. Tunggu 1 menit, lalu kirim lagi.');
   if (!res.ok) throw new Error(`Tanya AI bermasalah (${res.status}): ${pesanGalat.slice(0, 150) || 'coba lagi sebentar lagi.'}`);
   const data = await res.json();
-  let teks = (data?.choices?.[0]?.message?.content || '').replace(/[*#`]+/g, '').trim();
+  let teks = rapikanTeksAi(data?.choices?.[0]?.message?.content || '');
   if (!teks) throw new Error('AI tidak memberi jawaban. Coba tanyakan lagi.');
   const kata = teks.split(/\s+/);
   if (kata.length > 140) teks = `${kata.slice(0, 140).join(' ')} …`;
@@ -264,13 +265,33 @@ export async function kirimTanya(pertanyaan, konteks, riwayat) {
       tokenPerangkat: profil.tokenPerangkat,
       signal: kendali.signal,
     });
-    return r.jawaban;
+    return rapikanTeksAi(r.jawaban);
   } catch (e) {
     if (e?.name === 'AbortError') throw new Error('AI terlalu lama menjawab. Coba lagi sebentar lagi.');
     throw e;
   } finally {
     clearTimeout(batas);
   }
+}
+
+/**
+ * Merapikan jawaban AI agar mudah dibaca siswa: tanpa LaTeX/$ dan Markdown,
+ * kali = ×, bagi = :, minus = − (U+2212).
+ * @param {string} teks
+ */
+export function rapikanTeksAi(teks) {
+  let t = String(teks || '');
+  t = t.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1 : $2');
+  t = t.replace(/\\text\{([^{}]*)\}/g, '$1');
+  t = t.replace(/\\(times|cdot)/g, '×').replace(/\\div/g, ':').replace(/\\(left|right)/g, '');
+  t = t.replace(/\\\(|\\\)|\\\[|\\\]/g, '');
+  t = t.replace(/\\[a-zA-Z]+/g, '').replace(/[{}]/g, '');
+  t = t.replace(/\$+/g, '');
+  t = t.replace(/[*#`]+/g, '');
+  t = t.replace(/(\d|\))\s*\*\s*(?=[\d(−-])/g, '$1 × ');
+  t = t.replace(/(\d|\))\s+-\s+(?=[\d(−])/g, '$1 − ');
+  t = t.replace(/(^|[\s(=:×+−])-(?=\d)/gm, '$1−');
+  return t.replace(/[ \t]{2,}/g, ' ').trim();
 }
 
 // ---------- buka/tutup panel (satu panel untuk seluruh aplikasi) ----------

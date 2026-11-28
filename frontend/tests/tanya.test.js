@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adaDataPribadi, periksaHitungan, samarkanPribadi } from '../src/lib/tanya.js';
+import { adaDataPribadi, periksaHitungan, rapikanTeksAi, samarkanPribadi } from '../src/lib/tanya.js';
 
 describe('Tanya AI: pemeriksa hitungan jawaban AI', () => {
   it('menerima hitungan yang benar (termasuk rantai & tanda minus asli)', () => {
@@ -68,5 +68,14 @@ describe('Tanya AI dengan kunci di perangkat', () => {
     delete globalThis.__penuh;
     aturKunciAi('');
     delete globalThis.localStorage;
+  });
+});
+
+describe('rapikanTeksAi', () => {
+  it('menghapus LaTeX dan $ serta memakai tanda × dan −', () => {
+    expect(rapikanTeksAi('Hasil dari $6 - 9$ adalah $-3$.')).toBe('Hasil dari 6 − 9 adalah −3.');
+    expect(rapikanTeksAi('maka $-5 \\times 2$ = $-10$')).toBe('maka −5 × 2 = −10');
+    expect(rapikanTeksAi('**Bagus!** \\(12 \\div 3 = 4\\)')).toBe('Bagus! 12 : 3 = 4');
+    expect(rapikanTeksAi('Uang Rp6.000 dan tahun 2026-2027')).toBe('Uang Rp6.000 dan tahun 2026-2027');
   });
 });

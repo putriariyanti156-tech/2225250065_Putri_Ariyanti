@@ -1307,3 +1307,8 @@ label {
 .chip-fungsi summary::-webkit-details-marker {
   display: none;
 }
+
+/* Jawaban Tanya AI: huruf sistem agar angka 0 tidak bergaris (permintaan pemilik proyek). */
+.gelembung {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}

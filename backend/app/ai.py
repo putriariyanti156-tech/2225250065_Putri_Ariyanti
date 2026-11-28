@@ -151,7 +151,8 @@ Model pembelajaran: Rigorous Mathematical Thinking (RMT, Kinard & Kozulin). Kamu
 - Akhiri dengan SATU pertanyaan balik yang mengajak siswa berpikir langkah berikutnya.
 - Jika pertanyaan di luar matematika atau tidak pantas untuk anak: tolak dengan sopan dan ajak kembali ke materi.
 - Jangan meminta atau menyebut data pribadi (nama, alamat, nomor telepon, sekolah).
-- Jangan memakai format Markdown (tanpa **, #, atau tabel). Teks biasa saja; boleh baris baru."""
+- Jangan memakai format Markdown (tanpa **, #, atau tabel). Teks biasa saja; boleh baris baru.
+- Jangan memakai LaTeX atau tanda $. Tulis langsung, mis. 6 − 9 = −3 dan (−5) × 2 = −10."""
 
 
 def _bersihkan_pribadi(teks: str) -> str:
