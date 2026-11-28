@@ -383,17 +383,6 @@ export function Balap3D({ pembalap, finis, onGagal }) {
     start.position.set(AWAL - 0.6, -1.12, 0);
     scene.add(start);
 
-    // Cincin cahaya di setiap langkah tiap jalur; berubah emas saat dilewati pemain.
-    const geoCincin = new THREE.TorusGeometry(0.42, 0.035, 8, 28);
-    const cincinLangkah = pembalap.map((p, i) =>
-      Array.from({ length: finis - 1 }, (_, k) => {
-        const m = new THREE.Mesh(geoCincin, new THREE.MeshStandardMaterial({ color: warna(pastel[i % 3], '#a7f3d0'), emissive: warna(pastel[i % 3], '#a7f3d0'), emissiveIntensity: 0.5, transparent: true, opacity: 0.75 }));
-        m.rotation.y = Math.PI / 2;
-        m.position.set(xLangkah(k + 1), -0.3, zJalur(i));
-        scene.add(m);
-        return m;
-      }),
-    );
     const emas = warna('--bintang-laut', '#facc15');
 
     // Garis finis kotak-kotak + bendera balap yang berkibar.
@@ -416,36 +405,36 @@ export function Balap3D({ pembalap, finis, onGagal }) {
     scene.add(garisFinis);
     const matTiang = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.6, roughness: 0.3 });
     const matKain = new THREE.MeshStandardMaterial({ map: texKotak, side: THREE.DoubleSide, roughness: 0.8 });
-    // Dua bendera bersilang di sisi belakang garis finis (agar selalu terlihat di layar HP).
+    // Satu spanduk finis kotak-kotak lebar yang membentang di atas semua jalur, di antara dua tiang.
     const matPucuk = new THREE.MeshStandardMaterial({ color: warna('--bintang-laut', '#facc15'), metalness: 0.5, roughness: 0.3 });
-    const bendera = [-1, 1].map((arah) => {
-      const g = new THREE.Group();
-      const tiang = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 4.2, 10), matTiang);
-      tiang.position.y = 2.1;
+    for (const z of [3.3, -3.3]) {
+      const tiang = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 4, 10), matTiang);
+      tiang.position.set(AKHIR + 0.7, 0.8, z);
       tiang.castShadow = true;
-      const pucuk = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), matPucuk);
-      pucuk.position.y = 4.25;
-      const geoKain = new THREE.PlaneGeometry(1.9, 1.25, 16, 8);
-      geoKain.translate(arah * 0.95, 0, 0); // pangkal kain menempel pada tiang, berkibar ke luar
-      const kain = new THREE.Mesh(geoKain, matKain);
-      kain.position.y = 3.55;
-      kain.castShadow = true;
-      g.add(tiang, pucuk, kain);
-      g.position.set(AKHIR + 0.7, -1.2, -3.2);
-      g.rotation.y = -0.25; // kain menghadap kamera
-      g.rotation.z = -arah * 0.3; // dua tiang bersilang
-      scene.add(g);
-      return { posisi: geoKain.attributes.position, asal: Float32Array.from(geoKain.attributes.position.array), arah };
-    });
-    const kibarkan = (w) =>
-      bendera.forEach(({ posisi, asal, arah }, b) => {
-        for (let i = 0; i < posisi.count; i++) {
-          const x = asal[i * 3] * arah; // jarak dari tiang (0 di tiang)
-          const y = asal[i * 3 + 1];
-          posisi.setZ(i, Math.sin(x * 4 - w * 6 + b) * 0.12 * x + Math.sin(y * 3 + w * 4) * 0.03 * x);
-        }
-        posisi.needsUpdate = true;
-      });
+      const pucuk = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), matPucuk);
+      pucuk.position.set(AKHIR + 0.7, 2.85, z);
+      scene.add(tiang, pucuk);
+    }
+    const texSpanduk = texKotak.clone();
+    texSpanduk.wrapS = texSpanduk.wrapT = THREE.RepeatWrapping;
+    texSpanduk.repeat.set(6, 1);
+    texSpanduk.needsUpdate = true;
+    const geoSpanduk = new THREE.PlaneGeometry(6.6, 1.1, 40, 6);
+    const spanduk = new THREE.Mesh(geoSpanduk, new THREE.MeshStandardMaterial({ map: texSpanduk, side: THREE.DoubleSide, roughness: 0.8 }));
+    spanduk.position.set(AKHIR + 0.7, 2.15, 0);
+    spanduk.rotation.y = Math.PI / 2;
+    spanduk.castShadow = true;
+    scene.add(spanduk);
+    const posSpanduk = geoSpanduk.attributes.position;
+    const asalSpanduk = Float32Array.from(posSpanduk.array);
+    const kibarkan = (w) => {
+      for (let i = 0; i < posSpanduk.count; i++) {
+        const x = asalSpanduk[i * 3];
+        const ujung = 1 - Math.abs(x) / 3.3; // ujung yang terikat tiang tidak bergerak
+        posSpanduk.setZ(i, Math.sin(x * 1.8 - w * 4) * 0.18 * ujung);
+      }
+      posSpanduk.needsUpdate = true;
+    };
 
     // Hewan + cincin penanda pemain + jejak gelembung.
     const hewan = pembalap.map((p, i) => {
@@ -502,14 +491,6 @@ export function Balap3D({ pembalap, finis, onGagal }) {
           j.b.visible = true;
           j.umur = 1;
         }
-        // Cincin langkah: emas untuk yang sudah dilewati pemain, berdenyut pelan.
-        cincinLangkah[i].forEach((c, k) => {
-          if (p.pemain && p.langkah >= k + 1) {
-            c.material.color.copy(emas);
-            c.material.emissive.copy(emas);
-          }
-          if (gerak) c.scale.setScalar(1 + Math.sin(w * 3 + k) * 0.06);
-        });
       });
       jejak.forEach((j) => {
         if (!j.b.visible) return;
