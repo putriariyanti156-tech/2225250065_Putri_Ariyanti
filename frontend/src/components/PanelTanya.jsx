@@ -83,8 +83,8 @@ export default function PanelTanya() {
         {!tersedia && (
           <Umpan jenis="info" judul="Tanya AI belum bisa dipakai di sini">
             {DEMO
-              ? 'Tempel kunci DeepSeek di Pengaturan untuk menyalakan Tanya AI di perangkat ini.'
-              : 'Bergabung ke kelas, atau tempel kunci DeepSeek di Pengaturan.'}
+              ? 'Tempel kunci AI (Gemini gratis) di Pengaturan untuk menyalakan Tanya AI di perangkat ini.'
+              : 'Bergabung ke kelas, atau tempel kunci AI di Pengaturan.'}
             {(
               <div style={{ marginTop: 8 }}>
                 <button

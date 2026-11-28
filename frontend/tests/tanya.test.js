@@ -49,6 +49,15 @@ describe('Tanya AI dengan kunci di perangkat', () => {
     expect(dikirim.body.messages.at(-1).content).toContain('[email]');
     globalThis.fetch = async () => ({ ok: false, status: 401 });
     await expect(kirimTanya('halo', '', [])).rejects.toThrow('tidak valid');
+    aturKunciAi('AIzaUji123');
+    globalThis.fetch = async (url, opsi) => {
+      dikirim = { url, body: JSON.parse(opsi.body) };
+      if (dikirim.body.model === 'gemini-flash-latest') return { ok: false, status: 404 };
+      return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'Coba lihat garis bilangan.' } }] }) };
+    };
+    expect(await kirimTanya('halo', '', [])).toBe('Coba lihat garis bilangan.');
+    expect(dikirim.url).toContain('generativelanguage.googleapis.com');
+    expect(dikirim.body.model).toBe('gemini-2.5-flash');
     aturKunciAi('');
     delete globalThis.localStorage;
   });

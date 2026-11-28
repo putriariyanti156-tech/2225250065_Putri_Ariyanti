@@ -135,6 +135,17 @@ export function useKunciAi() {
   );
 }
 
+/** Model Gemini gratis, dicoba berurutan bila salah satu sudah tidak tersedia. */
+const MODEL_GEMINI = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+
+/** @returns {'gemini'|'deepseek'|''} */
+export function jenisKunciAi(kunci) {
+  const k = (kunci || '').trim();
+  if (k.startsWith('AIza')) return 'gemini';
+  if (k.startsWith('sk-')) return 'deepseek';
+  return '';
+}
+
 /** Sama dengan PROMPT_TANYA di backend/app/ai.py (mediator RMT). */
 const PROMPT_TANYA = `Kamu adalah teman belajar matematika di aplikasi Bilabul untuk siswa SMP di Indonesia.
 Topik aplikasi: operasi bilangan bulat (tambah, kurang, kali, bagi, operasi campuran, urutan operasi)
@@ -168,14 +179,23 @@ async function tanyaLangsung(kunci, pertanyaan, konteks, riwayat, signal) {
   if (konteks.trim()) pesan.push({ role: 'system', content: `Bagian aplikasi yang sedang dibuka siswa: ${samarkanPribadi(konteks.slice(0, 800))}` });
   for (const r of riwayat.slice(-6)) pesan.push({ role: r.peran === 'ai' ? 'assistant' : 'user', content: samarkanPribadi(r.teks.slice(0, 1200)) });
   pesan.push({ role: 'user', content: samarkanPribadi(pertanyaan).slice(0, 400) });
-  const res = await fetch('https://api.deepseek.com/chat/completions', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${kunci}` },
-    body: JSON.stringify({ model: 'deepseek-chat', messages: pesan, temperature: 0.6, max_tokens: 400 }),
-    signal,
-  });
-  if (res.status === 401) throw new Error('Kunci DeepSeek tidak valid. Periksa lagi di Pengaturan.');
-  if (res.status === 402) throw new Error('Saldo DeepSeek habis. Isi ulang di platform.deepseek.com.');
+  const gemini = jenisKunciAi(kunci) === 'gemini';
+  const url = gemini ? 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' : 'https://api.deepseek.com/chat/completions';
+  const model = gemini ? MODEL_GEMINI : ['deepseek-chat'];
+  let res;
+  for (const m of model) {
+    res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${kunci}` },
+      body: JSON.stringify({ model: m, messages: pesan, temperature: 0.6, max_tokens: gemini ? 1024 : 400 }),
+      signal,
+    });
+    if (res.status !== 404) break; // model tidak tersedia → coba model berikutnya
+  }
+  const nama = gemini ? 'Gemini' : 'DeepSeek';
+  if ([400, 401, 403].includes(res.status)) throw new Error(`Kunci ${nama} tidak valid. Periksa lagi di Pengaturan.`);
+  if (res.status === 402) throw new Error('Saldo DeepSeek habis. Pakai kunci Gemini yang gratis, atau isi saldo.');
+  if (res.status === 429) throw new Error('Terlalu banyak pertanyaan. Tunggu sebentar, lalu coba lagi.');
   if (!res.ok) throw new Error('Tanya AI sedang bermasalah. Coba lagi sebentar lagi.');
   const data = await res.json();
   let teks = (data?.choices?.[0]?.message?.content || '').replace(/[*#`]+/g, '').trim();

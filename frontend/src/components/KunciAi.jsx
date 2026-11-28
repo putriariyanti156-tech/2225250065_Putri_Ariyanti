@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { aturKunciAi, useKunciAi } from '../lib/tanya.js';
+import { aturKunciAi, jenisKunciAi, useKunciAi } from '../lib/tanya.js';
 
-/** Isian kunci DeepSeek untuk menyalakan Tanya AI di perangkat ini, tanpa server. */
+/** Isian kunci AI (Gemini gratis atau DeepSeek) untuk menyalakan Tanya AI di perangkat ini, tanpa server. */
 export default function KunciAi() {
   const kunci = useKunciAi();
   const [isi, setIsi] = useState('');
@@ -11,7 +11,7 @@ export default function KunciAi() {
       {kunci ? (
         <>
           <p className="kecil" style={{ margin: 0 }}>
-            ✓ Tanya AI aktif di perangkat ini (kunci …{kunci.slice(-4)}).
+            ✓ Tanya AI aktif memakai {jenisKunciAi(kunci) === 'gemini' ? 'Gemini' : 'DeepSeek'} (kunci …{kunci.slice(-4)}).
           </p>
           <button className="tombol tipis" onClick={() => aturKunciAi('')}>
             Hapus kunci
@@ -26,12 +26,12 @@ export default function KunciAi() {
             setIsi('');
           }}
         >
-          <label htmlFor="kunciAi">Kunci API DeepSeek</label>
-          <input id="kunciAi" type="password" autoComplete="off" value={isi} onChange={(e) => setIsi(e.target.value)} placeholder="sk-…" />
+          <label htmlFor="kunciAi">Kunci API Gemini (gratis) atau DeepSeek</label>
+          <input id="kunciAi" type="password" autoComplete="off" value={isi} onChange={(e) => setIsi(e.target.value)} placeholder="AIza… atau sk-…" />
           <p className="kecil muted" style={{ margin: 0 }}>
-            Kunci hanya disimpan di browser ini. Jangan bagikan ke orang lain.
+            Kunci Gemini gratis: aistudio.google.com/apikey. Kunci hanya disimpan di browser ini; jangan dibagikan.
           </p>
-          <button className="tombol utama" type="submit" disabled={!isi.trim().startsWith('sk-')}>
+          <button className="tombol utama" type="submit" disabled={!jenisKunciAi(isi)}>
             Simpan kunci
           </button>
         </form>
