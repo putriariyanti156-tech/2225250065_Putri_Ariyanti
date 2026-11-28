@@ -47,12 +47,13 @@ describe('Tanya AI dengan kunci di perangkat', () => {
     expect(dikirim.opsi.headers.Authorization).toBe('Bearer sk-uji123');
     expect(dikirim.body.messages[0].content).toContain('Rigorous Mathematical Thinking');
     expect(dikirim.body.messages.at(-1).content).toContain('[email]');
-    globalThis.fetch = async () => ({ ok: false, status: 401 });
-    await expect(kirimTanya('halo', '', [])).rejects.toThrow('tidak valid');
-    aturKunciAi('AIzaUji123');
+    globalThis.fetch = async () => ({ ok: false, status: 400, text: async () => '[{"error":{"code":400,"message":"Please pass a valid API key"}}]' });
+    await expect(kirimTanya('halo', '', [])).rejects.toThrow('Please pass a valid API key');
+    aturKunciAi(' AIza Uji123\u200B\n');
+    expect(globalThis.localStorage.getItem('bilabul_kunci_deepseek')).toBe('AIzaUji123');
     globalThis.fetch = async (url, opsi) => {
       dikirim = { url, body: JSON.parse(opsi.body) };
-      if (dikirim.body.model === 'gemini-flash-latest') return { ok: false, status: 404 };
+      if (dikirim.body.model === 'gemini-flash-latest') return { ok: false, status: 404, text: async () => '' };
       return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'Coba lihat garis bilangan.' } }] }) };
     };
     expect(await kirimTanya('halo', '', [])).toBe('Coba lihat garis bilangan.');

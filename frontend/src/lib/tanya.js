@@ -116,7 +116,8 @@ export function ambilKunciAi() {
 
 export function aturKunciAi(kunci) {
   try {
-    if (kunci) localStorage.setItem(KUNCI_LOKAL, kunci.trim());
+    const bersih = (kunci || '').replace(/[\s"'`\u200B-\u200D\uFEFF]/g, '');
+    if (bersih) localStorage.setItem(KUNCI_LOKAL, bersih);
     else localStorage.removeItem(KUNCI_LOKAL);
   } catch {
     /* penyimpanan diblokir browser */
@@ -133,6 +134,18 @@ export function useKunciAi() {
     ambilKunciAi,
     () => '',
   );
+}
+
+/** Mengambil pesan galat dari balasan API (format OpenAI maupun Google). */
+async function bacaPesanGalat(res) {
+  try {
+    const t = await res.text();
+    const j = JSON.parse(t);
+    const e = Array.isArray(j) ? j[0]?.error : j?.error;
+    return String(e?.message || t).trim();
+  } catch {
+    return '';
+  }
 }
 
 /** Model Gemini gratis, dicoba berurutan bila salah satu sudah tidak tersedia. */
@@ -183,6 +196,7 @@ async function tanyaLangsung(kunci, pertanyaan, konteks, riwayat, signal) {
   const url = gemini ? 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' : 'https://api.deepseek.com/chat/completions';
   const model = gemini ? MODEL_GEMINI : ['deepseek-chat'];
   let res;
+  let pesanGalat = '';
   for (const m of model) {
     res = await fetch(url, {
       method: 'POST',
@@ -190,13 +204,18 @@ async function tanyaLangsung(kunci, pertanyaan, konteks, riwayat, signal) {
       body: JSON.stringify({ model: m, messages: pesan, temperature: 0.6, max_tokens: gemini ? 1024 : 400 }),
       signal,
     });
-    if (res.status !== 404) break; // model tidak tersedia → coba model berikutnya
+    if (res.ok) break;
+    pesanGalat = await bacaPesanGalat(res);
+    // model sudah tidak tersedia → coba model berikutnya
+    if (!(res.status === 404 || (res.status === 400 && /model/i.test(pesanGalat) && !/api key/i.test(pesanGalat)))) break;
   }
   const nama = gemini ? 'Gemini' : 'DeepSeek';
-  if ([400, 401, 403].includes(res.status)) throw new Error(`Kunci ${nama} tidak valid. Periksa lagi di Pengaturan.`);
+  if (res.status === 401 || /api key|api_key/i.test(pesanGalat)) {
+    throw new Error(`Kunci ${nama} ditolak: "${pesanGalat.slice(0, 120)}". Salin ulang kuncinya di Pengaturan.`);
+  }
   if (res.status === 402) throw new Error('Saldo DeepSeek habis. Pakai kunci Gemini yang gratis, atau isi saldo.');
   if (res.status === 429) throw new Error('Terlalu banyak pertanyaan. Tunggu sebentar, lalu coba lagi.');
-  if (!res.ok) throw new Error('Tanya AI sedang bermasalah. Coba lagi sebentar lagi.');
+  if (!res.ok) throw new Error(`Tanya AI bermasalah (${res.status}): ${pesanGalat.slice(0, 150) || 'coba lagi sebentar lagi.'}`);
   const data = await res.json();
   let teks = (data?.choices?.[0]?.message?.content || '').replace(/[*#`]+/g, '').trim();
   if (!teks) throw new Error('AI tidak memberi jawaban. Coba tanyakan lagi.');
