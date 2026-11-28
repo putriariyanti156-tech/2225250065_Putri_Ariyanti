@@ -154,7 +154,7 @@ const MODEL_GEMINI = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-fla
 /** @returns {'gemini'|'deepseek'|''} */
 export function jenisKunciAi(kunci) {
   const k = (kunci || '').trim();
-  if (k.startsWith('AIza')) return 'gemini';
+  if (k.startsWith('AIza') || k.startsWith('AQ.')) return 'gemini'; // AQ. = format kunci Google yang baru
   if (k.startsWith('sk-')) return 'deepseek';
   return '';
 }
@@ -207,10 +207,10 @@ async function tanyaLangsung(kunci, pertanyaan, konteks, riwayat, signal) {
     if (res.ok) break;
     pesanGalat = await bacaPesanGalat(res);
     // model sudah tidak tersedia → coba model berikutnya
-    if (!(res.status === 404 || (res.status === 400 && /model/i.test(pesanGalat) && !/api key/i.test(pesanGalat)))) break;
+    if (!(res.status === 404 || (res.status === 400 && /model/i.test(pesanGalat) && !/api key|auth key/i.test(pesanGalat)))) break;
   }
   const nama = gemini ? 'Gemini' : 'DeepSeek';
-  if (res.status === 401 || /api key|api_key/i.test(pesanGalat)) {
+  if (res.status === 401 || /api key|api_key|auth key|authorization/i.test(pesanGalat)) {
     throw new Error(`Kunci ${nama} ditolak: "${pesanGalat.slice(0, 120)}". Salin ulang kuncinya di Pengaturan.`);
   }
   if (res.status === 402) throw new Error('Saldo DeepSeek habis. Pakai kunci Gemini yang gratis, atau isi saldo.');

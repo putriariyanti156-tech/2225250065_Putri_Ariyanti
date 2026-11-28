@@ -27,7 +27,7 @@ export default function KunciAi() {
           }}
         >
           <label htmlFor="kunciAi">Kunci API Gemini (gratis) atau DeepSeek</label>
-          <input id="kunciAi" type="password" autoComplete="off" value={isi} onChange={(e) => setIsi(e.target.value)} placeholder="AIza… atau sk-…" />
+          <input id="kunciAi" type="password" autoComplete="off" value={isi} onChange={(e) => setIsi(e.target.value)} placeholder="AQ.… / AIza… atau sk-…" />
           <p className="kecil muted" style={{ margin: 0 }}>
             Kunci Gemini gratis: aistudio.google.com/apikey. Kunci hanya disimpan di browser ini; jangan dibagikan.
           </p>

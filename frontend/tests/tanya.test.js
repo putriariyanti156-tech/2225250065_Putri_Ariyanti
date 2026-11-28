@@ -59,6 +59,9 @@ describe('Tanya AI dengan kunci di perangkat', () => {
     expect(await kirimTanya('halo', '', [])).toBe('Coba lihat garis bilangan.');
     expect(dikirim.url).toContain('generativelanguage.googleapis.com');
     expect(dikirim.body.model).toBe('gemini-2.5-flash');
+    aturKunciAi('AQ.Ab8Uji-NTg');
+    expect(await kirimTanya('halo', '', [])).toBe('Coba lihat garis bilangan.');
+    expect(dikirim.url).toContain('generativelanguage.googleapis.com');
     aturKunciAi('');
     delete globalThis.localStorage;
   });
