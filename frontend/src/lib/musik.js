@@ -219,3 +219,30 @@ export function hentikanMusik(pudar = 0.5) {
 }
 
 export const musikJalan = () => pewaktu !== 0;
+
+/**
+ * Bunyi bip hitung mundur start (3, 2, 1 = bip pendek; MULAI = bip tinggi panjang).
+ * @param {boolean} akhir
+ */
+export function bipHitung(akhir = false) {
+  try {
+    const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
+    if (!AC) return;
+    if (!ac) ac = new AC();
+    if (ac.state === 'suspended') ac.resume().catch(() => {});
+    const t = ac.currentTime + 0.02;
+    const osc = ac.createOscillator();
+    const g = ac.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(akhir ? 880 : 440, t);
+    const lama = akhir ? 0.55 : 0.18;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.12, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + lama);
+    osc.connect(g).connect(ac.destination);
+    osc.start(t);
+    osc.stop(t + lama + 0.05);
+  } catch {
+    /* abaikan */
+  }
+}

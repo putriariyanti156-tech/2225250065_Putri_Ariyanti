@@ -3,7 +3,7 @@ import { Kepala, Umpan, Bintang } from '../components/ui.jsx';
 import HewanLaut from '../components/HewanLaut.jsx';
 import { SKIN, gantiSkin, useSkin } from '../lib/skin.js';
 import { GARIS_FINIS, MAKS_SOAL_BALAP, POIN_BENAR, buatSoalBalap, hasilAkhir, langkahLawan, langkahPemain, pilihLawan, poinJawaban } from '../lib/gameLaut.js';
-import { LAGU, hentikanMusik, mulaiMusik } from '../lib/musik.js';
+import { LAGU, bipHitung, hentikanMusik, mulaiMusik } from '../lib/musik.js';
 
 // Adegan 3D (three.js) dimuat terpisah hanya saat game dibuka.
 const Balap3D = lazy(() => import('../components/Adegan3D.jsx').then((m) => ({ default: m.Balap3D })));
@@ -177,6 +177,7 @@ export default function GameLaut() {
   const [dapat, setDapat] = useState(0);
   const [lagu, setLagu] = useState('ceria');
   const [pakai3D, setPakai3D] = useState(true);
+  const [hitung, setHitung] = useState(/** @type {number|null} */ (null)); // hitung mundur start: 3,2,1,0 (MULAI)
   const gagal3D = () => setPakai3D(false);
 
   useEffect(() => {
@@ -186,6 +187,27 @@ export default function GameLaut() {
     });
     return () => hentikanMusik();
   }, []);
+
+  // Hitung mundur start: 3 → 2 → 1 → MULAI!, lalu musik mulai dan soal muncul.
+  useEffect(() => {
+    if (hitung === null) return undefined;
+    const t = setTimeout(
+      () => {
+        if (hitung > 1) {
+          setHitung(hitung - 1);
+          if (musik) bipHitung();
+        } else if (hitung === 1) {
+          setHitung(0);
+          if (musik) {
+            bipHitung(true);
+            mulaiMusik(lagu);
+          }
+        } else setHitung(null);
+      },
+      hitung === 0 ? 800 : 900,
+    );
+    return () => clearTimeout(t);
+  }, [hitung]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ubahLagu = async (id) => {
     setLagu(id);
@@ -220,7 +242,9 @@ export default function GameLaut() {
     setPoin(0);
     setPoinLawan([0, 0]);
     setLayar('main');
-    if (musik) mulaiMusik(lagu);
+    hentikanMusik(0.2);
+    setHitung(3);
+    if (musik) bipHitung();
   };
 
   const jawab = (v) => {
@@ -363,34 +387,52 @@ export default function GameLaut() {
         </span>
         <span>{beruntun >= 2 ? `🔥 ${beruntun} benar beruntun` : `Finis: ${GARIS_FINIS} langkah`}</span>
       </div>
-      <LintasanBalap pembalap={pembalap} pakai3D={pakai3D} gagal={gagal3D} />
-      <div className="kartu tumpuk" style={{ marginTop: 12 }}>
-        <p className="kecil muted" style={{ margin: 0 }}>
-          Positif = naik ⬆️, negatif = turun ⬇️. Hitung posisi barunya:
-        </p>
-        <p className="soal-game">{soal.ekspresi} = ?</p>
-        <div className="grid-pilihan">
-          {soal.pilihan.map((v) => (
-            <button key={v} type="button" className={`pilihan ${sudah && v === soal.jawaban ? 'benar' : sudah && v === pilih ? 'salah' : ''}`} disabled={sudah} onClick={() => jawab(v)}>
-              {fmt(v)}
-            </button>
-          ))}
-        </div>
-        {sudah && (
-          <Umpan
-            semangat
-            jenis={tepat ? 'benar' : 'salah'}
-            judul={tepat ? (turbo ? `Tepat! +${dapat} poin, turbo 🚀 maju 2 langkah!` : `Tepat! +${dapat} poin, maju 1 langkah.`) : `Belum tepat. Jawabannya ${fmt(soal.jawaban)}.`}
-          >
-            {soal.makna}
-          </Umpan>
-        )}
-        {sudah && (
-          <button className="tombol utama penuh" onClick={lanjut}>
-            {selesai ? 'Lihat hasil balapan →' : 'Soal berikutnya →'}
-          </button>
+      <div className="wadah-balap">
+        <LintasanBalap pembalap={pembalap} pakai3D={pakai3D} gagal={gagal3D} />
+        {hitung !== null && (
+          <div className="hitung-mundur" role="status" aria-live="assertive">
+            <span key={hitung} className={hitung === 0 ? 'mulai' : ''}>
+              {hitung === 0 ? 'MULAI!' : hitung}
+            </span>
+          </div>
         )}
       </div>
+      {hitung !== null ? (
+        <div className="kartu" style={{ marginTop: 12, textAlign: 'center' }}>
+          <strong>Bersiap… 🏁</strong>
+          <p className="kecil muted" style={{ margin: 0 }}>
+            Soal pertama muncul setelah hitungan selesai.
+          </p>
+        </div>
+      ) : (
+        <div className="kartu tumpuk" style={{ marginTop: 12 }}>
+          <p className="kecil muted" style={{ margin: 0 }}>
+            Positif = naik ⬆️, negatif = turun ⬇️. Hitung posisi barunya:
+          </p>
+          <p className="soal-game">{soal.ekspresi} = ?</p>
+          <div className="grid-pilihan">
+            {soal.pilihan.map((v) => (
+              <button key={v} type="button" className={`pilihan ${sudah && v === soal.jawaban ? 'benar' : sudah && v === pilih ? 'salah' : ''}`} disabled={sudah} onClick={() => jawab(v)}>
+                {fmt(v)}
+              </button>
+            ))}
+          </div>
+          {sudah && (
+            <Umpan
+              semangat
+              jenis={tepat ? 'benar' : 'salah'}
+              judul={tepat ? (turbo ? `Tepat! +${dapat} poin, turbo 🚀 maju 2 langkah!` : `Tepat! +${dapat} poin, maju 1 langkah.`) : `Belum tepat. Jawabannya ${fmt(soal.jawaban)}.`}
+            >
+              {soal.makna}
+            </Umpan>
+          )}
+          {sudah && (
+            <button className="tombol utama penuh" onClick={lanjut}>
+              {selesai ? 'Lihat hasil balapan →' : 'Soal berikutnya →'}
+            </button>
+          )}
+        </div>
+      )}
     </main>
   );
 }

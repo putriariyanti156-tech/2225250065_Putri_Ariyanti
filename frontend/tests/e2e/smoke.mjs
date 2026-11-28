@@ -231,6 +231,10 @@ try {
   await new Promise((r) => setTimeout(r, 2500));
   await foto('11a-game-pilih-skin');
   await klik('Mulai balapan bersama Penyu');
+  await tunggu('Bersiap');
+  await new Promise((r) => setTimeout(r, 1200));
+  await foto('11a2-game-hitung-mundur');
+  await tunggu('= ?');
   await tunggu('Soal 1/10');
   await page.$eval('.grid-pilihan button', (b) => b.click());
   await tunggu('Soal berikutnya');

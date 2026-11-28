@@ -396,25 +396,56 @@ export function Balap3D({ pembalap, finis, onGagal }) {
     );
     const emas = warna('--bintang-laut', '#facc15');
 
-    // Gapura finis pelangi + spanduk kotak-kotak.
-    const pelangi = ['--karang-4', '--karang-2', '--bintang-laut', '--karang-5', '--laut-cerah', '--karang-3'];
-    pelangi.forEach((t, i) => {
-      const busur = new THREE.Mesh(new THREE.TorusGeometry(3.4 - i * 0.12, 0.06, 8, 40, Math.PI), new THREE.MeshStandardMaterial({ color: warna(t, '#ffffff'), emissive: warna(t, '#ffffff'), emissiveIntensity: 0.35 }));
-      busur.rotation.y = Math.PI / 2;
-      busur.position.set(AKHIR + 0.7, -1.15, 0);
-      scene.add(busur);
-    });
+    // Garis finis kotak-kotak + bendera balap yang berkibar.
     const papan = document.createElement('canvas');
     papan.width = 64;
-    papan.height = 16;
+    papan.height = 64;
     const ctx = papan.getContext('2d');
-    for (let x = 0; x < 16; x++) for (let y = 0; y < 4; y++) {
+    for (let x = 0; x < 8; x++) for (let y = 0; y < 8; y++) {
       ctx.fillStyle = (x + y) % 2 ? '#111111' : '#ffffff';
-      ctx.fillRect(x * 4, y * 4, 4, 4);
+      ctx.fillRect(x * 8, y * 8, 8, 8);
     }
-    const garisFinis = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.06, 6), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(papan) }));
+    const texKotak = new THREE.CanvasTexture(papan);
+    texKotak.magFilter = THREE.NearestFilter;
+    const texGaris = texKotak.clone();
+    texGaris.wrapS = texGaris.wrapT = THREE.RepeatWrapping;
+    texGaris.repeat.set(1, 6);
+    texGaris.needsUpdate = true;
+    const garisFinis = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 6), new THREE.MeshStandardMaterial({ map: texGaris }));
     garisFinis.position.set(AKHIR + 0.7, -1.12, 0);
     scene.add(garisFinis);
+    const matTiang = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.6, roughness: 0.3 });
+    const matKain = new THREE.MeshStandardMaterial({ map: texKotak, side: THREE.DoubleSide, roughness: 0.8 });
+    // Dua bendera bersilang di sisi belakang garis finis (agar selalu terlihat di layar HP).
+    const matPucuk = new THREE.MeshStandardMaterial({ color: warna('--bintang-laut', '#facc15'), metalness: 0.5, roughness: 0.3 });
+    const bendera = [-1, 1].map((arah) => {
+      const g = new THREE.Group();
+      const tiang = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 4.2, 10), matTiang);
+      tiang.position.y = 2.1;
+      tiang.castShadow = true;
+      const pucuk = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), matPucuk);
+      pucuk.position.y = 4.25;
+      const geoKain = new THREE.PlaneGeometry(1.9, 1.25, 16, 8);
+      geoKain.translate(arah * 0.95, 0, 0); // pangkal kain menempel pada tiang, berkibar ke luar
+      const kain = new THREE.Mesh(geoKain, matKain);
+      kain.position.y = 3.55;
+      kain.castShadow = true;
+      g.add(tiang, pucuk, kain);
+      g.position.set(AKHIR + 0.7, -1.2, -3.2);
+      g.rotation.y = -0.25; // kain menghadap kamera
+      g.rotation.z = -arah * 0.3; // dua tiang bersilang
+      scene.add(g);
+      return { posisi: geoKain.attributes.position, asal: Float32Array.from(geoKain.attributes.position.array), arah };
+    });
+    const kibarkan = (w) =>
+      bendera.forEach(({ posisi, asal, arah }, b) => {
+        for (let i = 0; i < posisi.count; i++) {
+          const x = asal[i * 3] * arah; // jarak dari tiang (0 di tiang)
+          const y = asal[i * 3 + 1];
+          posisi.setZ(i, Math.sin(x * 4 - w * 6 + b) * 0.12 * x + Math.sin(y * 3 + w * 4) * 0.03 * x);
+        }
+        posisi.needsUpdate = true;
+      });
 
     // Hewan + cincin penanda pemain + jejak gelembung.
     const hewan = pembalap.map((p, i) => {
@@ -450,6 +481,7 @@ export function Balap3D({ pembalap, finis, onGagal }) {
       if (gerak) {
         animasiLaut(w, dt);
         animasiHidup(w, dt);
+        kibarkan(w);
         camera.position.set(kameraDasar.x + Math.sin(w * 0.25) * 0.35, kameraDasar.y + Math.sin(w * 0.4) * 0.12, kameraDasar.z);
         camera.lookAt(0, 0.35, -1);
       }

@@ -1571,3 +1571,37 @@ label {
     transform: none;
   }
 }
+
+/* ---------- Hitung mundur start Balap Laut ---------- */
+.wadah-balap {
+  position: relative;
+}
+.hitung-mundur {
+  position: absolute;
+  inset: 34px 0 0 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.hitung-mundur span {
+  font-size: 5.5em;
+  font-weight: 900;
+  color: var(--hewan-putih);
+  -webkit-text-stroke: 4px var(--primary);
+  paint-order: stroke fill;
+  text-shadow: 0 6px 0 var(--sisi-utama-3d), 0 12px 24px rgba(31, 35, 40, 0.35);
+  animation: hitung-letup 0.85s ease-out both;
+}
+.hitung-mundur span.mulai {
+  font-size: 3.6em;
+  color: var(--bintang-laut);
+}
+@keyframes hitung-letup {
+  0% { transform: scale(2.2); opacity: 0; }
+  30% { transform: scale(1); opacity: 1; }
+  80% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0.8); opacity: 0.2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hitung-mundur span { animation: none; }
+}
