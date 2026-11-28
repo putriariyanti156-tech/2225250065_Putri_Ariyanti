@@ -230,12 +230,12 @@ try {
   await klik('Penyu');
   await foto('11a-game-pilih-skin');
   await klik('Mulai balapan bersama Penyu');
-  await tunggu('Soal 1');
+  await tunggu('Soal 1/10');
   await page.$eval('.grid-pilihan button', (b) => b.click());
   await tunggu('Soal berikutnya');
   await foto('11b-game-main');
   await klik('Soal berikutnya');
-  await tunggu('Soal 2');
+  await tunggu('Soal 2/10');
   for (let i = 0; i < 60; i++) {
     if (await page.evaluate(() => document.body.innerText.includes('Papan poin balapan'))) break;
     if (await page.evaluate(() => document.body.innerText.includes('Lihat hasil balapan'))) {

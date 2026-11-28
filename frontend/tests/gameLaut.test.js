@@ -83,3 +83,15 @@ describe('Game Laut sistem poin', () => {
     expect(seri[0].id).toBe('saya');
   });
 });
+
+import { MAKS_SOAL } from '../src/lib/batasSoal.js';
+import { MAKS_SOAL_BALAP } from '../src/lib/gameLaut.js';
+import { MODUL } from '../src/lib/konten.js';
+
+describe('batas 10 soal', () => {
+  it('modul, cerita, dan balapan dibatasi 10 soal', () => {
+    expect(MAKS_SOAL).toBe(10);
+    expect(MAKS_SOAL_BALAP).toBe(10);
+    for (const m of MODUL) expect(m.latihan.length, m.id).toBeLessThanOrEqual(MAKS_SOAL);
+  });
+});

@@ -10,6 +10,7 @@ import { LEVEL, TEMA, ambilCerita, buatSoal } from '../lib/cerita.js';
 import { NavBawah } from './Beranda.jsx';
 import { bunyikan } from '../lib/suara.js';
 import { useKonteksTanya } from '../lib/tanya.js';
+import { MAKS_SOAL as MAKS_CERITA } from '../lib/batasSoal.js';
 
 /**
  * Gerakan garis bilangan untuk soal (dipakai sebagai petunjuk), atau null bila
@@ -66,6 +67,8 @@ export default function Cerita() {
   const [galat, setGalat] = useState('');
   const [terpecahkan, setTerpecahkan] = useState(0);
   const [bintangSesi, setBintangSesi] = useState(0);
+  const [nomor, setNomor] = useState(0); // cerita ke- dalam sesi ini (maks. MAKS_CERITA)
+  const [akhir, setAkhir] = useState(false);
   useKonteksTanya(
     naskah && soal
       ? `Petualangan Cerita. Cerita: ${naskah.cerita} Pertanyaan: ${naskah.pertanyaan} ${
@@ -75,6 +78,8 @@ export default function Cerita() {
   );
 
   const ceritaBaru = async (p = pilihan, l = level) => {
+    if (nomor >= MAKS_CERITA) return setAkhir(true);
+    setNomor((n) => n + 1);
     const t = p === 'acak' ? pilihAcak(TEMA).id : p;
     const s = buatSoal(l);
     setTema(t);
@@ -112,6 +117,33 @@ export default function Cerita() {
     }
   };
 
+
+  const sesiBaru = () => {
+    setNomor(0);
+    setTerpecahkan(0);
+    setBintangSesi(0);
+    setAkhir(false);
+    setPilihan(null);
+  };
+
+  if (akhir) {
+    return (
+      <main className="halaman">
+        <Kepala judul="Petualangan Cerita" />
+        <div className="kartu tumpuk" style={{ textAlign: 'center', alignItems: 'center' }}>
+          <TemanBelajar suasana="senang" ukuran={80} />
+          <h2 style={{ margin: 0 }}>Sesi selesai! 🎉</h2>
+          <p style={{ margin: 0 }}>
+            Kamu memecahkan <strong>{terpecahkan}</strong> dari {MAKS_CERITA} cerita dan mengumpulkan <strong>★ {bintangSesi}</strong>.
+          </p>
+        </div>
+        <button className="tombol utama penuh" style={{ marginTop: 16 }} onClick={sesiBaru}>
+          Mulai sesi baru
+        </button>
+        <NavBawah />
+      </main>
+    );
+  }
 
   if (!pilihan || !tema) {
     return (
@@ -183,6 +215,9 @@ export default function Cerita() {
       ) : (
         // key: kartu-kartu muncul ulang (beranimasi) setiap cerita baru.
         <div className="tumpuk" key={soal.model + naskah.cerita}>
+          <p className="kecil muted" style={{ margin: 0 }}>
+            Cerita {nomor} dari {MAKS_CERITA}
+          </p>
           <div className="kartu kartu-cerita">
             <span className="label-sumber">{naskah.sumber === 'ai' ? '✨ Cerita dari AI' : '📖 Cerita bawaan'}</span>
             <p style={{ marginTop: 0 }}>{naskah.cerita}</p>
@@ -262,9 +297,15 @@ export default function Cerita() {
               <p className="kecil tengah" style={{ margin: 0 }}>
                 Cerita terpecahkan: <strong>{terpecahkan}</strong>
               </p>
-              <button className="tombol utama penuh" onClick={() => ceritaBaru()}>
-                Cerita berikutnya →
-              </button>
+              {nomor >= MAKS_CERITA ? (
+                <button className="tombol utama penuh" onClick={() => setAkhir(true)}>
+                  Lihat hasil sesi →
+                </button>
+              ) : (
+                <button className="tombol utama penuh" onClick={() => ceritaBaru()}>
+                  Cerita berikutnya →
+                </button>
+              )}
             </>
           )}
         </div>

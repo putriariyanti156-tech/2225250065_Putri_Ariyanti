@@ -60,6 +60,8 @@ export function bintangGame(benar) {
 // 3 benar beruntun = turbo maju 2. Lawan maju acak setiap ronde.
 
 export const GARIS_FINIS = 8;
+/** Paling banyak 10 soal per balapan; bila belum ada yang finis, pemenang dari total poin. */
+export { MAKS_SOAL as MAKS_SOAL_BALAP } from './batasSoal.js';
 /** Peluang tiap lawan maju per ronde (lawan 1 sedikit lebih cepat). */
 export const PELUANG_LAWAN = [0.6, 0.45];
 

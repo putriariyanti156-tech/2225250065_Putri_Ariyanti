@@ -96,6 +96,7 @@ jupyter lab
 - Penjelasan diletakkan **dekat** dengan ekspresi/visual yang dijelaskan (hindari *split attention*).
 - Kunci jawaban tidak ditampilkan sebelum siswa mencoba minimal sekali; petunjuk berjenjang dulu.
 - Gamifikasi minimal: progres & bintang saja, tanpa papan peringkat.
+- **Batas soal** (`lib/batasSoal.js`, `MAKS_SOAL = 10`): latihan tiap modul, satu sesi Petualangan Cerita, dan satu Balap Laut masing-masing paling banyak 10 soal. Balap Laut berakhir saat ada yang finis atau soal ke-10, pemenang tetap dari total poin.
 
 ### Literasi matematika
 

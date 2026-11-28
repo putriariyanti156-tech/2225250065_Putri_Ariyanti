@@ -14,6 +14,7 @@ import { bunyikan } from '../lib/suara.js';
 import { useKonteksTanya } from '../lib/tanya.js';
 import { ChipFungsi, LabelFase, RefleksiRMT, TahapOrientasi } from '../components/RMT.jsx';
 import { RENCANA_MODUL } from '../lib/rmt.js';
+import { MAKS_SOAL } from '../lib/batasSoal.js';
 
 /** Setiap modul memakai warna identitasnya sendiri (token --mN) untuk tombol & kemajuan. */
 function warnaModul(id) {
@@ -235,7 +236,9 @@ function TahapRefleksi({ modul, selesai }) {
 export default function Modul() {
   const { id } = useParams();
   const nav = useNavigate();
-  const modul = ambilModul(id);
+  const modulAsli = ambilModul(id);
+  // Latihan dibatasi MAKS_SOAL soal per modul (saat ini semua modul berisi 3–6 soal).
+  const modul = useMemo(() => (modulAsli ? { ...modulAsli, latihan: modulAsli.latihan.slice(0, MAKS_SOAL) } : null), [modulAsli]);
   const tahapan = useMemo(() => {
     if (!modul) return [];
     return ['orientasi', 'kartu', 'contoh', modul.latihan.length && 'latihan', modul.jelaskan.length && 'jelaskan', modul.literasi.length && 'literasi', 'refleksi'].filter(Boolean);
