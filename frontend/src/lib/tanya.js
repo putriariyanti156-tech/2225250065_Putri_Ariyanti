@@ -148,8 +148,14 @@ async function bacaPesanGalat(res) {
   }
 }
 
-/** Model Gemini gratis, dicoba berurutan bila salah satu sudah tidak tersedia. */
-const MODEL_GEMINI = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+/**
+ * Model Gemini gratis, dicoba berurutan bila salah satu tidak tersedia/penuh.
+ * Flash-Lite didahulukan: paling cepat karena menjawab tanpa tahap "berpikir".
+ */
+const MODEL_GEMINI = ['gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+
+/** Model yang terakhir berhasil; dicoba pertama agar tidak mengulang model yang gagal. */
+let modelTerakhir = '';
 
 /** @returns {'gemini'|'deepseek'|''} */
 export function jenisKunciAi(kunci) {
@@ -195,17 +201,20 @@ async function tanyaLangsung(kunci, pertanyaan, konteks, riwayat, signal) {
   pesan.push({ role: 'user', content: samarkanPribadi(pertanyaan).slice(0, 400) });
   const gemini = jenisKunciAi(kunci) === 'gemini';
   const url = gemini ? 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' : 'https://api.deepseek.com/chat/completions';
-  const model = gemini ? MODEL_GEMINI : ['deepseek-chat'];
+  const model = gemini ? [...new Set([modelTerakhir, ...MODEL_GEMINI].filter(Boolean))] : ['deepseek-chat'];
   let res;
   let pesanGalat = '';
   for (const m of model) {
     res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${kunci}` },
-      body: JSON.stringify({ model: m, messages: pesan, temperature: 0.6, max_tokens: gemini ? 1024 : 400 }),
+      body: JSON.stringify({ model: m, messages: pesan, temperature: 0.6, max_tokens: gemini ? 800 : 400 }),
       signal,
     });
-    if (res.ok) break;
+    if (res.ok) {
+      if (gemini) modelTerakhir = m;
+      break;
+    }
     pesanGalat = await bacaPesanGalat(res);
     // model sudah tidak tersedia → coba model berikutnya
     const modelTakAda = res.status === 404 || (res.status === 400 && /model/i.test(pesanGalat) && !/api key|auth key/i.test(pesanGalat));

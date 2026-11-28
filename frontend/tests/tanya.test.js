@@ -53,18 +53,25 @@ describe('Tanya AI dengan kunci di perangkat', () => {
     expect(globalThis.localStorage.getItem('bilabul_kunci_deepseek')).toBe('AIzaUji123');
     globalThis.fetch = async (url, opsi) => {
       dikirim = { url, body: JSON.parse(opsi.body) };
-      if (dikirim.body.model === 'gemini-flash-latest') return { ok: false, status: 404, text: async () => '' };
-      if (dikirim.body.model === 'gemini-2.5-flash' && dikirim.url.includes('google') && globalThis.__penuh) return { ok: false, status: 503, text: async () => '{"error":{"message":"high demand"}}' };
+      dicoba.push(dikirim.body.model);
+      if (dikirim.body.model === 'gemini-flash-lite-latest') return { ok: false, status: 404, text: async () => '' };
+      if (dikirim.body.model === 'gemini-2.5-flash-lite' && globalThis.__penuh) return { ok: false, status: 503, text: async () => '{"error":{"message":"high demand"}}' };
       return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'Coba lihat garis bilangan.' } }] }) };
     };
+    let dicoba = [];
     expect(await kirimTanya('halo', '', [])).toBe('Coba lihat garis bilangan.');
     expect(dikirim.url).toContain('generativelanguage.googleapis.com');
-    expect(dikirim.body.model).toBe('gemini-2.5-flash');
+    expect(dicoba).toEqual(['gemini-flash-lite-latest', 'gemini-2.5-flash-lite']);
+    // model yang berhasil diingat: pertanyaan berikutnya langsung ke sana
+    dicoba = [];
+    await kirimTanya('lagi', '', []);
+    expect(dicoba).toEqual(['gemini-2.5-flash-lite']);
+    // model itu penuh → pindah ke model berikutnya
     globalThis.__penuh = true;
     aturKunciAi('AQ.Ab8Uji-NTg');
+    dicoba = [];
     expect(await kirimTanya('halo', '', [])).toBe('Coba lihat garis bilangan.');
-    expect(dikirim.url).toContain('generativelanguage.googleapis.com');
-    expect(dikirim.body.model).toBe('gemini-flash-lite-latest');
+    expect(dicoba).toEqual(['gemini-2.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest']);
     delete globalThis.__penuh;
     aturKunciAi('');
     delete globalThis.localStorage;
