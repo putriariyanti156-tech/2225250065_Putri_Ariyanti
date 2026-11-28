@@ -26,6 +26,15 @@ Baca sebelum mengerjakan fitur:
 
 Status implementasi (13 Nov 2026): seluruh fitur P0, sebagian besar P1 (F10 jelaskan kembali, F11 pemandu "Bima", F12 progres, F13 instrumen, F15 sinkron & dasbor guru, F19 cek kewajaran pada soal cerita, F20 satu model banyak cerita, F22 profil literasi). Belum: F14 mode proyeksi kelas, F21 buat soal sendiri (baru sebagai butir uraian LIT-E3), APK Capacitor (tidak diperlukan karena PWA bisa dipasang langsung). Tabel DB dibuat otomatis (`create_all`); tambahkan Alembic sebelum skema diubah di produksi.
 
+Pembaruan 28 Nov 2026: model pembelajaran RMT (lihat docs/10-RMT.md), Tanya AI di setiap halaman siswa (lewat server, atau langsung dari browser dengan kunci Gemini/DeepSeek di perangkat), Petualangan Cerita (AI), teman belajar Bima/Sari, tampilan berwarna & opsi "Laut".
+
+## Rilis & Distribusi
+
+- **Repo utama**: `github.com/putriariyanti156-tech/2225250065_Putri_Ariyanti` (remote `asal-putri`, branch `main`). Push ke `main` otomatis menerbitkan ke GitHub Pages lewat `.github/workflows/pages.yml` (tanpa backend, jadi gabung kelas & dasbor guru tidak tersedia di sana).
+- **Satu berkas offline**: `npm run build:offline` → `frontend/dist-offline/Bilabul.html` (mode `VITE_DEMO=1`, bisa dibuka lewat `file://` tanpa internet). Berkas yang sama dipakai untuk pratinjau artifact claude.ai.
+- **Server lengkap** (Tanya AI lewat server, kelas, dasbor guru): Render + Neon sesuai `render.yaml` dan README.
+- Aplikasi adalah PWA: setelah rilis, pengguna mungkin masih melihat versi lama dari cache; tutup semua tab lalu buka lagi (dua kali).
+
 ## Perintah
 
 ```bash
@@ -58,7 +67,10 @@ jupyter lab
 - **Semua logika belajar berjalan di frontend (JavaScript)**: mesin matematika, umpan balik, adaptif, penilaian soal objektif. Aplikasi harus tetap berfungsi penuh **tanpa internet dan tanpa backend**.
 - **Backend Python hanya untuk**: login guru, kelas & kode kelas, menerima sinkronisasi data, dasbor ringkasan, penilaian rubrik uraian, ekspor CSV/XLSX.
 - **AI DeepSeek (opsional)**: backend meneruskan permintaan "Petualangan Cerita" (`/api/ai/cerita`, `app/ai.py`) ke DeepSeek dengan `DEEPSEEK_API_KEY` dari `.env`. AI hanya menarasikan soal; bilangan & jawaban dari mesin matematika frontend (`src/lib/cerita.js`), yang juga memeriksa balasan AI dan memakai cerita bawaan bila offline/gagal. Hanya untuk siswa yang sudah bergabung ke kelas; tidak ada identitas siswa yang dikirim ke DeepSeek. Kunci API tidak boleh ada di frontend.
-- **Tanya AI** (`/api/ai/tanya`, `components/PanelTanya.jsx`, `lib/tanya.js`): tombol 💬 di kepala setiap halaman siswa (disembunyikan di `/tes`, `/mulai`, `/guru`). Konteks bagian yang dibuka dikirim lewat `useKonteksTanya(teks, tingkat)`; untuk soal yang belum dijawab, AI diminta memberi petunjuk, bukan jawaban akhir. Setiap hitungan `a op b = c` di jawaban AI diperiksa `periksaHitungan()` dengan mesin matematika. Email/nomor HP disamarkan; pertanyaan tidak disimpan. Dibatasi 8/menit & 60/hari per pengguna. **Mode tanpa server** (disetujui pemilik proyek, Nov 2026): pemilik perangkat boleh menempel kunci DeepSeek sendiri di Pengaturan (`components/KunciAi.jsx`); kunci disimpan di `localStorage` perangkat itu saja dan Tanya AI memanggil DeepSeek langsung dari browser. Kunci tetap **tidak boleh** ditulis di kode atau di-commit.
+- **Tanya AI** (`/api/ai/tanya`, `components/PanelTanya.jsx`, `lib/tanya.js`): tombol 💬 di kepala setiap halaman siswa (disembunyikan di `/tes`, `/mulai`, `/guru`). Konteks bagian yang dibuka dikirim lewat `useKonteksTanya(teks, tingkat)`; untuk soal yang belum dijawab, AI diminta memberi petunjuk, bukan jawaban akhir. Setiap hitungan `a op b = c` di jawaban AI diperiksa `periksaHitungan()` dengan mesin matematika. Email/nomor HP disamarkan; pertanyaan tidak disimpan. Lewat server: hanya siswa yang sudah bergabung ke kelas (atau guru), dibatasi 8/menit & 60/hari per pengguna.
+  - **Mode tanpa server** (disetujui pemilik proyek, Nov 2026): pemilik perangkat menempel kunci AI sendiri di Pengaturan (`components/KunciAi.jsx`). Kunci disimpan di `localStorage` perangkat itu saja dan dipanggil langsung dari browser. Jenis kunci dikenali dari awalannya (`jenisKunciAi`): `AQ.`/`AIza` = Google Gemini (gratis, endpoint kompatibel OpenAI, beberapa model dicoba berurutan saat 404/429/503), `sk-` = DeepSeek (berbayar). Kunci **tidak boleh** ditulis di kode atau di-commit.
+  - Prompt mediator RMT ada di dua tempat yang harus sama: `PROMPT_TANYA` di `backend/app/ai.py` dan `frontend/src/lib/tanya.js`.
+  - Jawaban AI selalu dirapikan `rapikanTeksAi()` (tanpa LaTeX/`$`/Markdown; × untuk kali, : untuk bagi, − U+2212) dan pesan galat asli dari API ditampilkan agar mudah didiagnosis.
 - **RMT** (`lib/rmt.js`, `components/RMT.jsx`): tahap Orientasi (Fase I), label fase, chip fungsi kognitif di latihan, refleksi RMT sebelum skala beban (kejadian `refleksi_rmt`). Teks pedagogi RMT ada di `lib/rmt.js`, bukan di `src/content/`. Tanya AI berperan sebagai mediator RMT (`PROMPT_TANYA`).
 - **Jangan menduplikasi mesin matematika di Python.** Sumber kebenaran perhitungan ada di `frontend/src/lib/math/`.
 - **Analisis statistik penelitian** ditulis di `analisis/` (Python), bukan di backend maupun frontend.
@@ -96,6 +108,7 @@ jupyter lab
 - Positif = biru, negatif = oranye di garis bilangan; tanda +/− tetap selalu ditulis.
 - Tampilkan minus sebagai `−` (U+2212) dan kali sebagai `×` (U+00D7) melalui `lib/math/format.js`; pembagian memakai `:`.
 - Hormati `prefers-reduced-motion`.
+- Huruf aplikasi Atkinson Hyperlegible (angka 0 bergaris, disengaja agar tidak tertukar dengan O). Pengecualian: gelembung Tanya AI (`.gelembung`) memakai huruf sistem atas permintaan pemilik proyek.
 
 ### Bahasa
 - Semua teks UI dalam **Bahasa Indonesia** yang ramah dan singkat (≤ 15 kata per kalimat), sapaan "kamu".
