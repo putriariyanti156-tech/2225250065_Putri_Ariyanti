@@ -58,3 +58,28 @@ describe('Game Laut mode balapan', () => {
     expect(GARIS_FINIS).toBe(8);
   });
 });
+
+import { hasilAkhir, poinJawaban } from '../src/lib/gameLaut.js';
+
+describe('Game Laut sistem poin', () => {
+  it('poin jawaban dengan bonus beruntun', () => {
+    expect([poinJawaban(false, 0), poinJawaban(true, 1), poinJawaban(true, 2), poinJawaban(true, 4), poinJawaban(true, 9)]).toEqual([0, 10, 15, 25, 25]);
+  });
+  it('pemenang ditentukan total poin termasuk bonus finis', () => {
+    const h = hasilAkhir([
+      { id: 'penyu', poin: 60, langkah: 7, pemain: true },
+      { id: 'gurita', poin: 80, langkah: 8 },
+      { id: 'badut', poin: 50, langkah: 5 },
+    ]);
+    expect(h.map((p) => [p.id, p.bonus, p.total, p.juara])).toEqual([
+      ['gurita', 30, 110, 1],
+      ['penyu', 20, 80, 2],
+      ['badut', 10, 60, 3],
+    ]);
+    const seri = hasilAkhir([
+      { id: 'a', poin: 70, langkah: 8 },
+      { id: 'saya', poin: 70, langkah: 8, pemain: true },
+    ]);
+    expect(seri[0].id).toBe('saya');
+  });
+});

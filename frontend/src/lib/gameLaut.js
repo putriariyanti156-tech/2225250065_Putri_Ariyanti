@@ -98,3 +98,34 @@ export function peringkat(pemain, lawan) {
 export function pilihLawan(skin, semua) {
   return semua.filter((s) => s !== skin).slice(0, 2);
 }
+
+// ---------- sistem poin (penentu pemenang) ----------
+// Jawaban benar = 10 poin + bonus beruntun 5 per jawaban beruntun (maks. +15).
+// Lawan mendapat 10 poin setiap maju. Saat balapan selesai, bonus finis
+// diberikan menurut posisi di lintasan (terdepan 30, kedua 20, ketiga 10;
+// posisi sama mendapat bonus sama). Pemenang = total poin tertinggi.
+
+export const POIN_BENAR = 10;
+export const BONUS_FINIS = [30, 20, 10];
+
+/** @param {boolean} benar @param {number} beruntun  benar beruntun setelah jawaban ini */
+export function poinJawaban(benar, beruntun) {
+  if (!benar) return 0;
+  return POIN_BENAR + 5 * Math.min(Math.max(beruntun - 1, 0), 3);
+}
+
+/**
+ * Hasil akhir: bonus finis per posisi lintasan, total, lalu urutan juara.
+ * Bila total sama, pemain didahulukan.
+ * @param {{id:string, poin:number, langkah:number, pemain?:boolean}[]} pembalap
+ * @returns {{id:string, poin:number, langkah:number, pemain?:boolean, bonus:number, total:number, juara:number}[]}
+ */
+export function hasilAkhir(pembalap) {
+  const urutLangkah = [...new Set(pembalap.map((p) => p.langkah))].sort((a, b) => b - a);
+  const dengan = pembalap.map((p) => {
+    const bonus = BONUS_FINIS[urutLangkah.indexOf(p.langkah)] ?? 0;
+    return { ...p, bonus, total: p.poin + bonus };
+  });
+  dengan.sort((a, b) => b.total - a.total || (b.pemain ? 1 : 0) - (a.pemain ? 1 : 0));
+  return dengan.map((p, i) => ({ ...p, juara: i + 1 }));
+}

@@ -236,6 +236,21 @@ try {
   await foto('11b-game-main');
   await klik('Soal berikutnya');
   await tunggu('Soal 2');
+  for (let i = 0; i < 60; i++) {
+    if (await page.evaluate(() => document.body.innerText.includes('Papan poin balapan'))) break;
+    if (await page.evaluate(() => document.body.innerText.includes('Lihat hasil balapan'))) {
+      await klik('Lihat hasil balapan');
+      continue;
+    }
+    if (await page.evaluate(() => document.body.innerText.includes('Soal berikutnya'))) {
+      await klik('Soal berikutnya');
+      continue;
+    }
+    await page.$eval('.grid-pilihan button', (b) => b.click());
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  await tunggu('Papan poin balapan');
+  await foto('11c-game-hasil');
 
   log('Progres');
   await page.goto(`${BASE}#/progres`, { waitUntil: 'networkidle0' });
