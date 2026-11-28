@@ -23,11 +23,23 @@ function siapkan(wadah, tinggi, onGagal, setelahUkur) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   wadah.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
-  const air = warna('--laut-dalam', '#0c4a6e');
-  scene.background = air;
-  scene.fog = new THREE.Fog(air, 12, 34);
-  scene.add(new THREE.HemisphereLight(warna('--laut-langit', '#e0f2fe'), warna('--game-pasir', '#fde68a'), 1.1));
-  const matahari = new THREE.DirectionalLight(0xffffff, 1.6);
+  // Laut dangkal yang cerah: gradasi toska terang (atas) ke toska (bawah).
+  const kanvas = document.createElement('canvas');
+  kanvas.width = 2;
+  kanvas.height = 256;
+  const k2d = kanvas.getContext('2d');
+  const gradasi = k2d.createLinearGradient(0, 0, 0, 256);
+  gradasi.addColorStop(0, `#${warna('--laut-cerah-atas', '#c9f6ff').getHexString()}`);
+  gradasi.addColorStop(1, `#${warna('--laut-cerah', '#3fd0e6').getHexString()}`);
+  k2d.fillStyle = gradasi;
+  k2d.fillRect(0, 0, 2, 256);
+  const latar = new THREE.CanvasTexture(kanvas);
+  latar.colorSpace = THREE.SRGBColorSpace;
+  scene.background = latar;
+  scene.fog = new THREE.Fog(warna('--laut-cerah-kabut', '#8fe6f2'), 14, 38);
+  scene.add(new THREE.HemisphereLight(warna('--laut-cerah-atas', '#c9f6ff'), warna('--game-pasir', '#fde68a'), 1.7));
+  scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+  const matahari = new THREE.DirectionalLight(0xffffff, 2.1);
   matahari.position.set(3, 8, 6);
   matahari.castShadow = true;
   matahari.shadow.mapSize.set(1024, 1024);
@@ -68,30 +80,73 @@ function dasarLaut(scene) {
   pasir.receiveShadow = true;
   scene.add(pasir);
 
-  const karangWarna = ['--karang-1', '--karang-2', '--karang-3'].map((t) => new THREE.MeshStandardMaterial({ color: warna(t), roughness: 0.7 }));
-  const posisiKarang = [
-    [-6, -3.6], [-3.5, -4.2], [-1, -3.8], [1.5, -4.3], [4, -3.7], [6.5, -4.1], [-5, 3.2], [5.5, 3.4],
+  const karangWarna = ['--karang-1', '--karang-2', '--karang-3', '--karang-4', '--karang-5'].map((t) => new THREE.MeshStandardMaterial({ color: warna(t, '#fb7185'), roughness: 0.6 }));
+  const geoCabang = new THREE.CylinderGeometry(0.06, 0.1, 1, 8);
+  const geoUjung = new THREE.SphereGeometry(0.1, 10, 8);
+  const geoBola = new THREE.SphereGeometry(0.3, 16, 12);
+  const geoTabung = new THREE.CylinderGeometry(0.09, 0.07, 1, 10, 1, true);
+
+  /** Empat jenis karang: bercabang, kipas, tabung, otak. */
+  const BENTUK = [
+    (g, mat, i) => {
+      for (let c = 0; c < 5; c++) {
+        const t = 0.6 + ((i + c) % 3) * 0.3;
+        const cabang = new THREE.Mesh(geoCabang, mat);
+        cabang.scale.y = t;
+        cabang.position.set((c - 2) * 0.16, t / 2, ((c % 2) - 0.5) * 0.2);
+        cabang.rotation.z = (c - 2) * 0.22;
+        cabang.castShadow = true;
+        const ujung = new THREE.Mesh(geoUjung, mat);
+        ujung.position.set(cabang.position.x * 1.5, t, cabang.position.z);
+        g.add(cabang, ujung);
+      }
+    },
+    (g, mat) => {
+      const kipas = new THREE.Mesh(geoBola, mat);
+      kipas.scale.set(0.15, 2.4, 2.2);
+      kipas.position.y = 0.6;
+      kipas.castShadow = true;
+      g.add(kipas);
+    },
+    (g, mat, i) => {
+      for (let c = 0; c < 4; c++) {
+        const tabung = new THREE.Mesh(geoTabung, mat);
+        const t = 0.4 + ((i + c) % 3) * 0.2;
+        tabung.scale.y = t;
+        tabung.position.set(Math.cos(c * 1.7) * 0.15, t / 2, Math.sin(c * 1.7) * 0.15);
+        g.add(tabung);
+      }
+    },
+    (g, mat) => {
+      const otak = new THREE.Mesh(geoBola, mat);
+      otak.scale.set(1.2, 0.7, 1.2);
+      otak.position.y = 0.1;
+      otak.castShadow = true;
+      g.add(otak);
+    },
   ];
-  posisiKarang.forEach(([x, z], i) => {
+  const tanamKarang = (x, z, i, skala = 1) => {
     const g = new THREE.Group();
-    const mat = karangWarna[i % 3];
-    for (let c = 0; c < 4; c++) {
-      const tinggi = 0.6 + ((i + c) % 3) * 0.35;
-      const cabang = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, tinggi, 8), mat);
-      cabang.position.set((c - 1.5) * 0.18, tinggi / 2, ((c % 2) - 0.5) * 0.2);
-      cabang.rotation.z = (c - 1.5) * 0.25;
-      cabang.castShadow = true;
-      const ujung = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), mat);
-      ujung.position.set(cabang.position.x * 1.4, tinggi, cabang.position.z);
-      g.add(cabang, ujung);
-    }
-    const otak = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), karangWarna[(i + 1) % 3]);
-    otak.scale.y = 0.6;
-    otak.position.set(0.45, 0.05, 0.1);
-    g.add(otak);
+    BENTUK[i % BENTUK.length](g, karangWarna[i % karangWarna.length], i);
+    g.scale.setScalar(skala);
     g.position.set(x, -1.2, z);
+    g.rotation.y = i * 1.3;
     scene.add(g);
-  });
+  };
+  // Barisan belakang yang rapat, dua lapis.
+  for (let i = 0; i < 16; i++) tanamKarang(-8 + i * 1.05, -3.4 - (i % 2) * 0.9, i, 0.9 + (i % 3) * 0.2);
+  for (let i = 0; i < 10; i++) tanamKarang(-7.5 + i * 1.6, -5.6, i + 3, 1.3);
+  // Sisi kiri-kanan dan depan (rendah agar tidak menutupi lintasan).
+  for (const [x, z, i] of [[-6.8, 3.3, 1], [-5.8, 4.2, 2], [6.8, 3.3, 3], [5.9, 4.3, 4], [-7.2, 1, 0], [7.4, 1.2, 2], [-2.5, 4.3, 3], [0.5, 4.6, 1], [3, 4.4, 0]]) {
+    tanamKarang(x, z, i, x > -6 && x < 5 ? 0.55 : 0.9);
+  }
+  // Bintang laut & kerang di pasir.
+  const kuning = new THREE.MeshStandardMaterial({ color: warna('--bintang-laut', '#facc15'), roughness: 0.6 });
+  for (const [x, z] of [[-4, 3.6], [2, 3.9], [5, -2.8], [-1.5, -2.9]]) {
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.05, 5), kuning);
+    b.position.set(x, -1.17, z);
+    scene.add(b);
+  }
 
   const hijau = new THREE.MeshStandardMaterial({ color: warna('--rumput-laut', '#22c55e'), roughness: 0.8 });
   const rumput = [];
@@ -109,12 +164,17 @@ function dasarLaut(scene) {
     rumput.push({ g, fase: i });
   }
 
-  const putih = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, roughness: 0.1 });
-  const gelembung = Array.from({ length: 18 }, (_, i) => {
-    const b = new THREE.Mesh(new THREE.SphereGeometry(0.05 + (i % 3) * 0.03, 8, 6), putih);
-    b.position.set(-7 + (i * 0.83) % 14, -1 + (i * 0.37) % 4, -2.5 + (i % 5) * 1.2);
+  const putih = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, roughness: 0.05, metalness: 0.1 });
+  const geoGelembung = new THREE.SphereGeometry(1, 10, 8);
+  const gelembung = Array.from({ length: 60 }, (_, i) => {
+    const b = new THREE.Mesh(geoGelembung, putih);
+    b.scale.setScalar(0.04 + (i % 5) * 0.025);
+    // Sebagian keluar dari karang belakang, sebagian tersebar.
+    const x = i % 3 === 0 ? -8 + ((i * 1.05) % 16) : -8 + ((i * 1.37) % 16);
+    const z = i % 3 === 0 ? -3.4 : -3 + ((i * 0.53) % 7);
+    b.position.set(x, -1.1 + ((i * 0.29) % 5), z);
     scene.add(b);
-    return { b, laju: 0.4 + (i % 4) * 0.15 };
+    return { b, x, laju: 0.35 + (i % 5) * 0.12, fase: i };
   });
 
   return (w, dt) => {
@@ -127,7 +187,8 @@ function dasarLaut(scene) {
     });
     gelembung.forEach((x) => {
       x.b.position.y += x.laju * dt;
-      if (x.b.position.y > 3.5) x.b.position.y = -1.1;
+      x.b.position.x = x.x + Math.sin(w * 2 + x.fase) * 0.08;
+      if (x.b.position.y > 4) x.b.position.y = -1.1;
     });
   };
 }
@@ -163,7 +224,7 @@ export function Balap3D({ pembalap, finis, onGagal }) {
     pembalap.forEach((p, i) => {
       const jalur = new THREE.Mesh(
         new THREE.BoxGeometry(AKHIR - AWAL + 1.5, 0.04, 1.6),
-        new THREE.MeshStandardMaterial({ color: warna(p.pemain ? '--primary' : '--laut-atas'), transparent: true, opacity: p.pemain ? 0.45 : 0.25 }),
+        new THREE.MeshStandardMaterial({ color: warna(p.pemain ? '--primary' : '--hewan-putih'), transparent: true, opacity: p.pemain ? 0.4 : 0.35 }),
       );
       jalur.position.set((AWAL + AKHIR) / 2, -1.15, zJalur(i));
       jalur.receiveShadow = true;

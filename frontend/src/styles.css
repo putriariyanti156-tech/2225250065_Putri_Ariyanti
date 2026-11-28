@@ -60,6 +60,12 @@
   --karang-3: #c084fc;
   --rumput-laut: #22c55e;
   --bintang-laut: #facc15;
+  --karang-4: #f43f5e;
+  --karang-5: #a3e635;
+  /* Laut cerah (Balap Laut) */
+  --laut-cerah-atas: #c9f6ff;
+  --laut-cerah: #3fd0e6;
+  --laut-cerah-kabut: #8fe6f2;
   --positive: #2563eb;
   --negative: #c2410c;
   --highlight: #fef3c7;
@@ -1381,7 +1387,7 @@ label {
   border-radius: 16px;
   border: 1px solid var(--border);
 }
-.lb-air { fill: var(--laut-dalam); }
+.lb-air { fill: var(--laut-cerah); }
 .lb-jalur { fill: var(--laut-atas); opacity: 0.18; }
 .lb-jalur.pemain { opacity: 0.7; stroke: var(--game-pasir); stroke-width: 3; }
 .lb-garis { stroke: var(--hewan-putih); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.5; }
@@ -1479,8 +1485,8 @@ label {
   height: 270px;
   border-radius: 16px;
   overflow: hidden;
-  background: var(--laut-dalam);
-  box-shadow: 0 8px 20px rgba(12, 74, 110, 0.35);
+  background: linear-gradient(180deg, var(--laut-cerah-atas), var(--laut-cerah));
+  box-shadow: 0 8px 20px rgba(14, 116, 144, 0.3);
 }
 .adegan-3d.pratinjau {
   height: 170px;
